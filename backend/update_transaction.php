@@ -42,3 +42,4 @@ if(isset($_POST['id']) && isset($_POST['user_id']) && isset($_POST['title']) && 
 else{
     echo json_encode(array("result"=>"ERROR", "message"=>"Transaction Failed to update. Please check the input parameters."));
 }
+?>
