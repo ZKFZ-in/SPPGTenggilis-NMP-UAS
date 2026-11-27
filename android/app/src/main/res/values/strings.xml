@@ -2,4 +2,6 @@
     <string name="app_name">SPPGTenggilis</string>
     <string name="login_title">Halo, Pejuang Akhir Bulan!</string>
     <string name="login_subtitle">Pantau batas harian, patungan temen, dan bukti pembayaran dalam satu aplikasi.</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

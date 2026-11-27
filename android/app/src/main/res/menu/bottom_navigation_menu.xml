@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/itemHome"
+        android:icon="@drawable/home"
+        android:title="Home" />
+    <item
+        android:id="@+id/itemTransactions"
+        android:icon="@drawable/transaction"
+        android:title="Transactions" />
+    <item
+        android:id="@+id/itemBudgets"
+        android:icon="@drawable/budget"
+        android:title="Budgets" />
+    <item
+        android:id="@+id/itemGoals"
+        android:icon="@drawable/goal"
+        android:title="Goals" />
+    <item
+        android:id="@+id/itemProfile"
+        android:icon="@drawable/user"
+        android:title="Profile" />
+</menu>

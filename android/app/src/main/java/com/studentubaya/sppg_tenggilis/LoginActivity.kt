@@ -92,7 +92,8 @@ class LoginActivity : AppCompatActivity() {
                         }
                     },
                     Response.ErrorListener { error ->
-                        Log.e("login_api", error.message.toString())
+                        val statusCode = error.networkResponse?.statusCode
+                        Log.e("login_api", "Error: $error | Status: $statusCode")
                         Toast.makeText(this, "Gagal konek ke server :(", Toast.LENGTH_SHORT).show()
                     }
                 ) {
@@ -101,6 +102,7 @@ class LoginActivity : AppCompatActivity() {
                         "password" to password
                     )
                 }
+                q.add(stringRequest)
             }
         }
 
