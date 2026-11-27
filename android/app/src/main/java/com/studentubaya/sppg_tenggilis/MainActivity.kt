@@ -34,7 +34,13 @@ class MainActivity : AppCompatActivity() {
 
         // Jadiin toolbar jadi actionbar
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.title = titles[0]
+
+        val sharedFile = packageName
+        val shared: SharedPreferences = getSharedPreferences(sharedFile, Context.MODE_PRIVATE)
+        val fullName = shared.getString(LoginActivity.FULL_NAME, "User")
+
+        supportActionBar?.title = "Halo, $fullName!"
+        supportActionBar?.subtitle = "Kelola keuanganmu hari ini"
 
         // Masukin fragment
         fragments.add(HomeFragment())
@@ -50,7 +56,6 @@ class MainActivity : AppCompatActivity() {
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 binding.bottomNav.selectedItemId = binding.bottomNav.menu.getItem(position).itemId
-                supportActionBar?.title = titles[position]
             }
         })
 

@@ -13,10 +13,6 @@
         android:layout_height="wrap_content"
         android:padding="28dp">
 
-        <!-- Badge Ikon Aplikasi -->
-
-        <!-- Judul Utama -->
-
         <ImageView
             android:id="@+id/imageView6"
             android:layout_width="100dp"
@@ -31,6 +27,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="21dp"
+            android:fontFamily="@font/inter_bold"
             android:text="@string/login_title"
             android:textColor="?attr/colorPrimary"
             android:textSize="26sp"
@@ -39,12 +36,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/imageView6" />
 
-        <!-- Subjudul -->
         <TextView
             android:id="@+id/txtLoginSubtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
+            android:fontFamily="@font/inter"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/login_subtitle"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -53,7 +50,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/txtLoginTitle" />
 
-        <!-- Input Username -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtLayoutUsername"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -74,11 +70,11 @@
                 android:id="@+id/txtUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
                 android:inputType="text"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Input Password -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtLayoutPassword"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -100,17 +96,18 @@
                 android:id="@+id/txtPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
                 android:inputType="textPassword"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Tombol Login Utama -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogin"
             style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="54dp"
             android:layout_marginTop="28dp"
+            android:fontFamily="@font/inter_bold"
             android:text="Login"
             android:textAllCaps="false"
             android:textSize="16sp"
@@ -120,13 +117,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/txtLayoutPassword" />
 
-        <!-- Tombol Daftar Akun -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnToRegister"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:fontFamily="@font/inter_bold"
             android:text="Belum punya akun? Daftar di sini"
             android:textAllCaps="false"
             android:textSize="14sp"
