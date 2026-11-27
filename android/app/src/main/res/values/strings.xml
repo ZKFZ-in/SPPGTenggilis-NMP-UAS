@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">SPPGTenggilis</string>
+    <string name="login_title">Halo, Pejuang Akhir Bulan!</string>
+    <string name="login_subtitle">Pantau batas harian, patungan temen, dan bukti pembayaran dalam satu aplikasi.</string>
 </resources>

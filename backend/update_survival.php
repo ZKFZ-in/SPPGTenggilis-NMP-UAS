@@ -3,7 +3,7 @@ header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    $c = new mysqli('localhost', 'root', '', 'finance_db');
+    $c = new mysqli('localhost', 'root', '', 'uas_nmp');
 } catch (Exception $e) {
     $info = array(
         'result' => 'Error',
