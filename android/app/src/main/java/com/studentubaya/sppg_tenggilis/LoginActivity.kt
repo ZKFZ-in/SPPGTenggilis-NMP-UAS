@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.android.volley.DefaultRetryPolicy
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
@@ -89,12 +90,13 @@ class LoginActivity : AppCompatActivity() {
                         } else {
                             val msg = obj.getString("message")
                             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
                         }
                     },
                     Response.ErrorListener { error ->
                         val statusCode = error.networkResponse?.statusCode
                         Log.e("login_api", "Error: $error | Status: $statusCode")
-                        Toast.makeText(this, "Gagal konek ke server :(", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Gagal: $error", Toast.LENGTH_LONG).show()
                     }
                 ) {
                     override fun getParams() = hashMapOf(
@@ -102,6 +104,7 @@ class LoginActivity : AppCompatActivity() {
                         "password" to password
                     )
                 }
+                stringRequest.retryPolicy = DefaultRetryPolicy(10000, 1, 1f)
                 q.add(stringRequest)
             }
         }

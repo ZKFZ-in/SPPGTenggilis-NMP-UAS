@@ -16,7 +16,7 @@ $connect -> set_charset("UTF8");
 
 if(isset($_GET['id'])){
         $id = (int) $_GET['id'];
-        $query = "SELECT * FROM transaksi WHERE user_id = ? order by transaction_date desc";
+        $query = "SELECT * FROM transactions WHERE user_id = ? order by transaction_date desc";
         $stmt = $connect->prepare($query);
         $stmt->bind_param("i", $id);
         $stmt->execute();

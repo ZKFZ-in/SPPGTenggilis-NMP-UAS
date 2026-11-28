@@ -140,4 +140,7 @@
     <color name="md_theme_surfaceContainer_highContrast">#E0E2E8</color>
     <color name="md_theme_surfaceContainerHigh_highContrast">#D2D4DA</color>
     <color name="md_theme_surfaceContainerHighest_highContrast">#C4C6CC</color>
+    <color name="income_green">#15803D</color>
+    <color name="expense_red">#DC2626</color>
+    <color name="income_card_bg">#FEF9C3</color>
 </resources>
