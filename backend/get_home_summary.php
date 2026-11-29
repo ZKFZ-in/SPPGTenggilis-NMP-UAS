@@ -1,12 +1,12 @@
 <?php
-header("Access-Control-Allow-Origin: *");
-header("Content-Type: application/json; charset=utf-8");
+header('Access-Control-Allow-Origin: *');
+header('Content-Type: application/json; charset=utf-8');
 try {
-    $c = new mysqli("localhost", "root", "", "uas_nmp");
+    $c = new mysqli('localhost', 'root', '', 'uas_nmp');
 } catch (Exception $e) {
     $info = array(
-        "result" => "Error",
-        "message" => $e->getMessage()
+        'result' => 'Error',
+        'message' => $e->getMessage()
     );
     echo json_encode($info);
     die();
@@ -15,9 +15,9 @@ try {
 if (isset($_POST['user_id'])) {
     $user_id = (int) $_POST['user_id'];
 
-    $sql = "SELECT id, full_name, current_balance, next_payday_date FROM users WHERE id = ?";
+    $sql = 'SELECT id, full_name, current_balance, next_payday_date FROM users WHERE id = ?';
     $stmt = $c->prepare($sql);
-    $stmt->bind_param("i", $user_id);
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
     $result = $stmt->get_result();
     $array = array();
@@ -59,14 +59,23 @@ if (isset($_POST['user_id'])) {
 
             $daily_limit = ($balance > 0) ? round($balance / $days_remaining, 0) : 0;
             $total_pool = $balance + $expense;
-            $health_percent = ($total_pool > 0) ? (int) round(($balance / $total_pool) * 100) : 100;
+            $target_sultan_per_hari = 100000;
 
-            if ($health_percent >= 60) {
-                $survival_status = 'Mode Sultan';
-            } elseif ($health_percent >= 30) {
-                $survival_status = 'Aman Terkendali';
+            if ($daily_limit <= 0 || $days_remaining <= 0) {
+                $health_percent = 0;
             } else {
-                $survival_status = 'Mode Promag / Kritis';
+                $health_percent = (int) round(($daily_limit / $target_sultan_per_hari) * 100);
+                if ($health_percent > 100) {
+                    $health_percent = 100;
+                }
+            }
+
+            if ($health_percent >= 70) {
+                $survival_status = 'Mode Sultan';
+            } elseif ($health_percent >= 35) {
+                $survival_status = 'Masih Aman';
+            } else {
+                $survival_status = 'Mode Kritis';
             }
 
             $row['total_income'] = (float) $summary['total_income'];
@@ -86,7 +95,7 @@ if (isset($_POST['user_id'])) {
         die();
     }
 } else {
-    $info = array("result" => "ERROR", "message" => "user_id is required");
+    $info = array('result' => 'ERROR', 'message' => 'user_id is required');
     echo json_encode($info);
 }
 ?>

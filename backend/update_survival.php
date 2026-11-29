@@ -20,16 +20,26 @@ if (isset($_POST['user_id']) && isset($_POST['current_balance']) && isset($_POST
 
     $sql = 'UPDATE users SET current_balance = ?, next_payday_date = ? WHERE id = ?';
     $stmt = $c->prepare($sql);
-    $stmt->bind_param('dsi', $current_balance, $next_payday_date, $user_id);
-    $stmt->execute();
+    if (!$stmt) {
+        echo json_encode(array('result' => 'ERROR', 'message' => 'Prepare gagal: ' . $c->error));
+        die();
+    }
 
-    $info = array(
-        'result' => 'SUCCESS',
-        'message' => 'survival updated'
-    );
-    echo json_encode($info);
-} else {
-    $info = array('result' => 'ERROR', 'message' => 'user_id, current_balance, and next_payday_date are required');
+    $stmt->bind_param('dsi', $current_balance, $next_payday_date, $user_id);
+
+    if ($stmt->execute()) {
+        $info = array(
+            'result' => 'SUCCESS',
+            'message' => 'survival updated',
+            'affected_rows' => $stmt->affected_rows,
+            'received' => $_POST
+        );
+    } else {
+        $info = array(
+            'result' => 'ERROR',
+            'message' => 'Execute gagal: ' . $stmt->error
+        );
+    }
     echo json_encode($info);
 }
 ?>

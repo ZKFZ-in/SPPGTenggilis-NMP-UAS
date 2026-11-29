@@ -236,7 +236,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
-                        android:text="Mode Promag"
+                        android:text="Mode Kritis"
                         android:textColor="#930031"
                         android:textSize="11sp" />
 
