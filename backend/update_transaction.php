@@ -30,6 +30,22 @@ if (
     $split_amount     = (double) ($_POST['split_amount'] ?? 0);
     $receipt_photo    = (!empty($_POST['receipt_photo'])) ? $_POST['receipt_photo'] : null;
 
+    $sql_old = "SELECT type, amount FROM transactions WHERE id = ? AND user_id = ?";
+    $stmt_old = $c->prepare($sql_old);
+    $stmt_old->bind_param("ii", $id, $user_id);
+    $stmt_old->execute();
+    $res_old = $stmt_old->get_result();
+
+    if ($res_old->num_rows == 0) {
+        echo json_encode(array("result" => "ERROR", "message" => "No transaction found with the given id and user_id."));
+        die();
+    }
+
+    $old = $res_old->fetch_assoc();
+    $old_effect = (strtolower($old['type']) == 'income') ? (double) $old['amount'] : -(double) $old['amount'];
+    $new_effect = (strtolower($type) == 'income') ? $amount : -$amount;
+    $delta = $new_effect - $old_effect;
+
     $sql = "UPDATE transactions 
             SET title = ?, category = ?, type = ?, amount = ?, transaction_date = ?, 
                 is_recurring = ?, is_split_bill = ?, friend_phone = ?, split_amount = ?, receipt_photo = ? 
@@ -50,12 +66,22 @@ if (
         $id,
         $user_id
     );
-    $stmt->execute();
 
-    $info = array(
-        "result" => "SUCCESS",
-        "message" => "Transaction updated successfully"
-    );
+    if ($stmt->execute()) {
+        if ($delta != 0) {
+            $sql_bal = "UPDATE users SET current_balance = current_balance + ? WHERE id = ?";
+            $stmt_bal = $c->prepare($sql_bal);
+            $stmt_bal->bind_param("di", $delta, $user_id);
+            $stmt_bal->execute();
+        }
+
+        $info = array(
+            "result" => "SUCCESS",
+            "message" => "Transaction updated successfully"
+        );
+    } else {
+        $info = array("result" => "ERROR", "message" => $stmt->error);
+    }
     echo json_encode($info);
 } else {
     $info = array("result" => "ERROR", "message" => "Transaction Failed to update. Please check the input parameters.");

@@ -21,6 +21,7 @@ import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
 import android.app.AlertDialog
+import android.content.Intent
 import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -74,7 +75,8 @@ class HomeFragment : Fragment() {
 
         // shortcut tools2nya yang ada 4
         binding.btnToolCatat.setOnClickListener {
-            Toast.makeText(activity, "Sabar bro, belum dicoding ini hehe", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), AddTransactionActivity::class.java)
+            startActivity(intent)
         }
 
         binding.btnToolSplitBill.setOnClickListener {
