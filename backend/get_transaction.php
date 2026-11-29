@@ -1,35 +1,37 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=utf-8");
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try{
-    $connect = new mysqli("localhost", "root", "", "uas_nmp");
-}
-catch(Exception $e){
-    $info = array("result" => "ERROR", "message" => $e->getMessage());
+try {
+    $c = new mysqli("localhost", "root", "", "uas_nmp");
+} catch (Exception $e) {
+    $info = array(
+        "result" => "Error",
+        "message" => $e->getMessage()
+    );
     echo json_encode($info);
     die();
 }
 
-$connect -> set_charset("UTF8");
+if (isset($_GET['id'])) {
+    $id = (int) $_GET['id'];
+    $sql = "SELECT * FROM transactions WHERE user_id = ? ORDER BY transaction_date DESC";
+    $stmt = $c->prepare($sql);
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $array = array();
 
-if(isset($_GET['id'])){
-        $id = (int) $_GET['id'];
-        $query = "SELECT * FROM transactions WHERE user_id = ? order by transaction_date desc";
-        $stmt = $connect->prepare($query);
-        $stmt->bind_param("i", $id);
-        $stmt->execute();
-        $result = $stmt->get_result();
-
-        $array = array();
-        while($row = $result->fetch_assoc()){
+    if ($result->num_rows > 0) {
+        while ($row = $result->fetch_assoc()) {
             $array[] = $row;
         }
-
-        echo json_encode(array("result"=>"SUCCESS", "data"=>$array));
+        echo json_encode(array('result' => 'SUCCESS', 'data' => $array));
+    } else {
+        echo json_encode(array('result' => 'ERROR', 'message' => 'No data found'));
+        die();
     }
-else{
-    echo json_encode(array("result"=>"ERROR", "message"=>"user id not found"));
+} else {
+    $info = array("result" => "ERROR", "message" => "user id not found");
+    echo json_encode($info);
 }
 ?>
