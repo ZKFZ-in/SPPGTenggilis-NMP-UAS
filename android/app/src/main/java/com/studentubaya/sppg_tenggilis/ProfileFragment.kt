@@ -1,59 +1,140 @@
 package com.studentubaya.sppg_tenggilis
 
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import com.android.volley.Request
+import com.android.volley.Response
+import com.android.volley.toolbox.StringRequest
+import com.android.volley.toolbox.Volley
+import com.studentubaya.sppg_tenggilis.databinding.FragmentProfileBinding
+import org.json.JSONObject
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [ProfileFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class ProfileFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private lateinit var binding: FragmentProfileBinding
+    private var userId: Int = 0
+    private var fullName: String = "User"
+    private var currentBalance: Double = 0.0
+    private var survivalStatus: String = "Belum diset"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_profile, container, false)
+    ): View {
+        binding = FragmentProfileBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment ProfileFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ProfileFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val shared: SharedPreferences = requireActivity()
+            .getSharedPreferences(requireActivity().packageName, Context.MODE_PRIVATE)
+        userId = shared.getInt(LoginActivity.USER_ID, 0)
+        fullName = shared.getString(LoginActivity.FULL_NAME, "User") ?: "User"
+
+        binding.txtProfileName.text = fullName
+        binding.txtProfileUserId.text = "ID Akun: #$userId • SPPG Tenggilis"
+        if (fullName.isNotEmpty()) {
+            binding.txtAvatarInitial.text = fullName.substring(0, 1).uppercase()
+        }
+
+        binding.btnShareApp.setOnClickListener {
+            val pesan = "Halo! Aku lagi pakai aplikasi SPPGTenggilis buat pantau batas jajan harian. " +
+                    "Status keuanganku sekarang: $survivalStatus (Saldo: ${rupiah(currentBalance)})."
+            val sendIntent = Intent(Intent.ACTION_SEND)
+            sendIntent.type = "text/plain"
+            sendIntent.putExtra(Intent.EXTRA_TEXT, pesan)
+            startActivity(Intent.createChooser(sendIntent, "Bagikan lewat"))
+        }
+
+        binding.btnCallSupport.setOnClickListener {
+            val dialIntent = Intent(Intent.ACTION_DIAL)
+            dialIntent.data = Uri.parse("tel:0312981000")
+            startActivity(dialIntent)
+        }
+
+        binding.btnOpenMaps.setOnClickListener {
+            val mapUri = Uri.parse("geo:-7.3204,112.7676?q=Universitas+Surabaya+Kampus+Tenggilis")
+            val mapIntent = Intent(Intent.ACTION_VIEW, mapUri)
+            startActivity(mapIntent)
+        }
+
+        binding.btnLogoutProfile.setOnClickListener {
+            val editor: SharedPreferences.Editor = shared.edit()
+            editor.clear()
+            editor.apply()
+
+            Toast.makeText(activity, "Berhasil logout :D", Toast.LENGTH_SHORT).show()
+
+            val intent = Intent(requireContext(), LoginActivity::class.java)
+            startActivity(intent)
+            requireActivity().finish()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (userId != 0) {
+            loadProfileSummary()
+        }
+    }
+
+    private fun loadProfileSummary() {
+        val q = Volley.newRequestQueue(requireContext())
+        val url = "http://10.0.2.2/backend/get_home_summary.php"
+
+        val stringRequest = object : StringRequest(
+            Request.Method.POST, url,
+            Response.Listener { response ->
+                if (activity != null) {
+                    Log.d("profile_api", response)
+                    try {
+                        val obj = JSONObject(response)
+                        if (obj.getString("result") == "SUCCESS") {
+                            val dataArray = obj.getJSONArray("data")
+                            val data = dataArray.getJSONObject(0)
+
+                            currentBalance = data.getDouble("current_balance")
+                            survivalStatus = data.getString("survival_status")
+
+                            var paydayDate = "-"
+                            if (!data.isNull("next_payday_date")) {
+                                val rawDate = data.getString("next_payday_date")
+                                if (rawDate.isNotEmpty()) {
+                                    paydayDate = rawDate
+                                }
+                            }
+
+                            binding.txtProfileBalance.text = rupiah(currentBalance)
+                            binding.txtProfilePayday.text = paydayDate
+                            binding.txtProfileStatus.text = "Status: $survivalStatus"
+                        }
+                    } catch (e: Exception) {
+                        Log.e("profile_api", "JSON Error: ${e.message}")
+                    }
+                }
+            },
+            Response.ErrorListener { error ->
+                if (activity != null) {
+                    Log.e("profile_api", "Error: ${error.message}")
                 }
             }
+        ) {
+            override fun getParams(): MutableMap<String, String> {
+                val params = HashMap<String, String>()
+                params["user_id"] = userId.toString()
+                return params
+            }
+        }
+        q.add(stringRequest)
     }
 }

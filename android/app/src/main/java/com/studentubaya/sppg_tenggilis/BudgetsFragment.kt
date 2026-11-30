@@ -127,7 +127,6 @@ class BudgetsFragment : Fragment() {
                 return params
             }
         }
-        stringRequest.setShouldCache(false)
         q.add(stringRequest)
     }
 
@@ -292,7 +291,6 @@ class BudgetsFragment : Fragment() {
                 return params
             }
         }
-        stringRequest.setShouldCache(false)
         q.add(stringRequest)
     }
 
@@ -325,7 +323,6 @@ class BudgetsFragment : Fragment() {
                 return params
             }
         }
-        stringRequest.setShouldCache(false)
         q.add(stringRequest)
     }
 
@@ -368,7 +365,6 @@ class BudgetsFragment : Fragment() {
                 return params
             }
         }
-        stringRequest.setShouldCache(false)
         q.add(stringRequest)
     }
 }
