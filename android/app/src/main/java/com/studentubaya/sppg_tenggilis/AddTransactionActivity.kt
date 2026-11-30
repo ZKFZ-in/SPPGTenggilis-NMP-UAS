@@ -25,15 +25,15 @@ import org.json.JSONObject
 class AddTransactionActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAddTransactionBinding
     private val judulPengeluaran = listOf("Makanan", "parkir", "Jajan", "kwi", "belanja shopee", "belanja")
-    private val kategoriPengeluaran = listOf("Makan dan Minum", "parkir", "Jajan", "topup", "belanja")
+    private val kategoriPengeluaran = listOf("Makan dan Minum", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
     private val judulPemasukan=listOf("Gaji", "Kiriman Ortu", "Beasiswa", "Freelance", "Jual Barang", "Hadiah / Bonus")
     private val kategoriPemasukan = listOf("Uang Saku", "Gaji / Upah", "Beasiswa", "Penjualan", "Cashback", "Lainnya")
     private var kategoriTerpilih = kategoriPengeluaran
     private var userID = 0
     override fun onCreate(savedInstanceState: Bundle?) {
-        binding = ActivityAddTransactionBinding.inflate(layoutInflater)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        binding = ActivityAddTransactionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         val shared: SharedPreferences = getSharedPreferences(packageName, Context.MODE_PRIVATE)
@@ -52,8 +52,8 @@ class AddTransactionActivity : AppCompatActivity() {
         binding.etDate.setOnClickListener { showDatePicker() }
         binding.tilDate.setEndIconOnClickListener { showDatePicker() }
 
-        binding.rgType.setOnCheckedChangeListener { _, id ->
-            showMode(id == R.id.rbExpense)
+        binding.rgTipe.setOnCheckedChangeListener { _, id ->
+            showMode(id == R.id.rbPengeluaran)
         }
         showMode(true)
 
@@ -64,7 +64,7 @@ class AddTransactionActivity : AppCompatActivity() {
         kategoriTerpilih = if(isExpense)kategoriPengeluaran else kategoriPemasukan
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, kategoriTerpilih)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_item)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spCategory.adapter = adapter
 
         binding.layoutKhusus.visibility = if(isExpense)View.VISIBLE else View.GONE
@@ -95,7 +95,7 @@ class AddTransactionActivity : AppCompatActivity() {
         }
 
         val category = kategoriTerpilih[binding.spCategory.selectedItemPosition]
-        val type = if (binding.rbExpense.isChecked) "Expense" else "Income"
+        val type = if (binding.rbPengeluaran.isChecked) "Expense" else "Income"
         val date = binding.etDate.text.toString()
 
         val q = Volley.newRequestQueue(this)
