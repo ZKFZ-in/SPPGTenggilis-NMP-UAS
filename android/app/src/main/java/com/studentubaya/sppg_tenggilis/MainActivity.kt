@@ -72,28 +72,4 @@ class   MainActivity : AppCompatActivity() {
             true
         }
     }
-
-    // Nampilin menu titik 3
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.toolbar_menu, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.itemLogout -> {
-                val shared: SharedPreferences = getSharedPreferences(packageName, Context.MODE_PRIVATE)
-                val editor = shared.edit()
-                editor.clear()
-                editor.apply()
-
-                Toast.makeText(this, "Berhasil logout :D", Toast.LENGTH_SHORT).show()
-
-                val intent = Intent(this, LoginActivity::class.java)
-                startActivity(intent)
-                finish()
-            }
-        }
-        return true
-    }
 }
