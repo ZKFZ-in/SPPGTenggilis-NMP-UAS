@@ -109,9 +109,9 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
-        // Tombol register
         binding.btnToRegister.setOnClickListener {
-            Toast.makeText(this, "Sabar... Halaman register belom dibuat ya bro!", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, RegisterActivity::class.java)
+            startActivity(intent)
         }
     }
 }
