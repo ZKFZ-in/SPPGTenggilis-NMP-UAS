@@ -46,7 +46,7 @@ class BudgetsFragment : Fragment() {
         kategoriList.add("Transportasi")
         kategoriList.add("Belanja")
         kategoriList.add("Hiburan")
-        kategoriList.add("Tagihan & Topup")
+        kategoriList.add("Tagihan & TopUp")
         kategoriList.add("Investasi")
         kategoriList.add("Lainnya")
 

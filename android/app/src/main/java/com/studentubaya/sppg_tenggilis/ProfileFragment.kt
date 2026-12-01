@@ -47,6 +47,13 @@ class ProfileFragment : Fragment() {
             binding.txtAvatarInitial.text = fullName.substring(0, 1).uppercase()
         }
 
+
+        binding.cardProfile.setOnClickListener {
+            // Sesuaikan nama EditProfileActivity jika nama class di projectmu berbeda
+            val intent = Intent(requireContext(), EditProfileActivity::class.java)
+            startActivity(intent)
+        }
+
         binding.btnShareApp.setOnClickListener {
             val pesan = "Halo! Aku lagi pakai aplikasi SPPGTenggilis buat pantau batas jajan harian. " +
                     "Status keuanganku sekarang: $survivalStatus (Saldo: ${rupiah(currentBalance)})."
@@ -83,6 +90,15 @@ class ProfileFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+
+        val shared: SharedPreferences = requireActivity()
+            .getSharedPreferences(requireActivity().packageName, Context.MODE_PRIVATE)
+        fullName = shared.getString(LoginActivity.FULL_NAME, "User") ?: "User"
+        binding.txtProfileName.text = fullName
+        if (fullName.isNotEmpty()) {
+            binding.txtAvatarInitial.text = fullName.substring(0, 1).uppercase()
+        }
+
         if (userId != 0) {
             loadProfileSummary()
         }

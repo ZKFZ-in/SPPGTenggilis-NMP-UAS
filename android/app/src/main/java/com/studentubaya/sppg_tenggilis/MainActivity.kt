@@ -61,7 +61,7 @@ class   MainActivity : AppCompatActivity() {
 
         // Syncronize navbar sama tampilan
         binding.bottomNav.setOnItemSelectedListener {
-            binding.viewPager.currentItem = when(it.itemId) {
+            binding.viewPager.currentItem = when (it.itemId) {
                 R.id.itemHome -> 0
                 R.id.itemTransactions -> 1
                 R.id.itemBudgets -> 2
@@ -71,5 +71,12 @@ class   MainActivity : AppCompatActivity() {
             }
             true
         }
+    }
+    override fun onResume() {
+        super.onResume()
+        val sharedFile = packageName
+        val shared: SharedPreferences = getSharedPreferences(sharedFile, Context.MODE_PRIVATE)
+        val fullName = shared.getString(LoginActivity.FULL_NAME, "User")
+        supportActionBar?.title = "Halo, $fullName!"
     }
 }

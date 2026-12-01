@@ -56,7 +56,7 @@ class LoginActivity : AppCompatActivity() {
             val password = binding.txtPassword.text.toString().trim()
 
             if(username == "" || password == "") {
-                Toast.makeText(this, "Username sama Passwordnya diisi dulu ya bro...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Username dan Password tidak boleh kosong.", Toast.LENGTH_SHORT).show()
             } else {
                 val q = Volley.newRequestQueue(this)
                 // url emulator
