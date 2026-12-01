@@ -1,8 +1,15 @@
 package com.studentubaya.sppg_tenggilis
 
+import android.Manifest
 import android.app.DatePickerDialog
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.provider.ContactsContract
+import android.provider.MediaStore
+import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.ArrayAdapter
@@ -10,15 +17,23 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
+import com.studentubaya.sppg_tenggilis.AddTransactionActivity.Companion.REQ_CAMERA
+import com.studentubaya.sppg_tenggilis.AddTransactionActivity.Companion.REQ_CAMERA_PERMISSION
+import com.studentubaya.sppg_tenggilis.AddTransactionActivity.Companion.REQ_PICK_CONTACT
 import com.studentubaya.sppg_tenggilis.databinding.ActivityEditTransactionBinding
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
+
 
 class EditTransactionActivity : AppCompatActivity() {
     private lateinit var binding: ActivityEditTransactionBinding
@@ -33,6 +48,15 @@ class EditTransactionActivity : AppCompatActivity() {
         listOf("Uang Saku", "Gaji / Upah", "Beasiswa", "Penjualan", "Cashback", "Lainnya")
     private var kategoriTerpilih = kategoriPengeluaran
     private var userID = 0
+
+    private var friendPhone = ""
+    private var receiptBase64 = ""
+
+    companion object {
+        const val REQ_PICK_CONTACT = 1
+        const val REQ_CAMERA = 2
+        const val REQ_CAMERA_PERMISSION = 3
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +86,14 @@ class EditTransactionActivity : AppCompatActivity() {
         showMode(isPengeluaran, transaksi.category)
         binding.cbSplit.isChecked = transaksi.is_split_bill == 1
 
+        if (transaksi.is_split_bill==1){
+            binding.layoutSplitDetail.visibility=View.VISIBLE
+            binding.etSplitAmount.setText(transaksi.split_amount.toLong().toString())
+            friendPhone = transaksi.friend_phone
+            if(friendPhone.isNotEmpty()){
+                showContact("Teman")
+            }
+        }
         binding.rgTipe.setOnCheckedChangeListener { _, id ->
             showMode(id == R.id.rbPengeluaran, null)
         }
@@ -71,6 +103,17 @@ class EditTransactionActivity : AppCompatActivity() {
         binding.btnSave.setOnClickListener { save() }
         binding.btnCancel.setOnClickListener { finish() }
         binding.btnDelete.setOnClickListener { ConfirmDelete() }
+
+        binding.cbSplit.setOnClickListener {
+            if(binding.cbSplit.isChecked){
+                binding.layoutSplitDetail.visibility = View.VISIBLE
+            }
+            else{
+                binding.layoutSplitDetail.visibility=View.GONE
+            }
+        }
+        binding.btnPickContact.setOnClickListener { pickContant() }
+        binding.btnRemoveContact.setOnClickListener { clearContact() }
     }
 
     private fun showMode(isPengeluaran: Boolean, pilihan: String?) {
@@ -84,6 +127,114 @@ class EditTransactionActivity : AppCompatActivity() {
         if (pilihan != null) binding.spCategory.setSelection(daftar.indexOf(pilihan))
 
         binding.layoutKhusus.visibility = if (isPengeluaran) View.VISIBLE else View.GONE
+    }
+    private fun pickContant(){
+        val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+        startActivityForResult(intent, REQ_PICK_CONTACT)
+    }
+
+    private fun openCamera()
+    {
+        if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)== PackageManager
+                .PERMISSION_GRANTED){
+            launchCamera()
+        }
+        else{
+            ActivityCompat.requestPermissions(
+                this, arrayOf(Manifest.permission.CAMERA), REQ_CAMERA_PERMISSION)
+        }
+    }
+
+    private fun launchCamera(){
+        try{
+            startActivityForResult(Intent(MediaStore.ACTION_IMAGE_CAPTURE), REQ_CAMERA)
+        }
+        catch(e: Exception){
+            Toast.makeText(this, "Aplikasi kamera tidak ditemukan", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_CAMERA_PERMISSION) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchCamera()
+            } else {
+                Toast.makeText(this, "Izin kamera ditolak, foto struk tidak bisa diambil", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun normalisasiNomer(raw:String): String{
+        var digit=""
+        raw.forEach {
+            ch -> if(ch>='0' && ch <= '9'){
+                digit += ch
+            }
+        }
+        if (digit.length > 0 && digit[0] == '0') {
+            var tanpaNol = ""
+            for (i in 1 until digit.length) {
+                tanpaNol += digit[i]
+            }
+            digit = "62" + tanpaNol
+        }
+        return digit
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (resultCode != RESULT_OK) return
+
+        if (requestCode == REQ_PICK_CONTACT) {
+            val uri = data?.data ?: return
+            val kolom = arrayOf(
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.NUMBER
+            )
+            contentResolver.query(uri, kolom, null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    friendPhone = normalisasiNomer(c.getString(1) ?: "")
+                    showContact(c.getString(0) ?: "Teman")
+                }
+            }
+        } else if (requestCode == REQ_CAMERA) {
+            val bmp = data?.extras?.get("data") as? Bitmap
+            if (bmp != null) showReceipt(bmp)
+        }
+    }
+
+    private fun bitmapToJpeg(bmp: Bitmap): ByteArray {
+        val out = ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.JPEG, 80, out)
+        return out.toByteArray()
+    }
+
+    private fun showContact(name: String) {
+        val initials = name.trim().split(" ").take(2).joinToString("") { it.take(1).uppercase() }
+        binding.txtInitials.text = initials
+        binding.txtContactName.text = name
+        binding.txtContactPhone.text = "+$friendPhone"
+        binding.layoutContact.visibility = View.VISIBLE
+    }
+
+    private fun clearContact() {
+        friendPhone = ""
+        binding.layoutContact.visibility = View.GONE
+    }
+
+    private fun showReceipt(bmp: Bitmap) {
+        val bytes = bitmapToJpeg(bmp)
+        receiptBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+
+        val waktu = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        binding.imgReceipt.setImageBitmap(bmp)
+        binding.txtReceiptName.text = "struk_$waktu.jpg"
+        binding.txtReceiptInfo.text = "${bytes.size / 1024} KB • Siap diunggah"
+        binding.layoutReceipt.visibility = View.VISIBLE
     }
 
     private fun showDatePicker() {
@@ -103,32 +254,51 @@ class EditTransactionActivity : AppCompatActivity() {
     }
 
     private fun save() {
-        val judul = binding.etTitle.text.toString().trim()
-        val nilai = binding.etAmount.text.toString().trim()
+        val judul = binding.etTitle.text.toString()
+        val nilai = binding.etAmount.text.toString()
 
         if (judul.isEmpty() || nilai.isEmpty()) {
             Toast.makeText(this, "Judul dan nominal wajib diisi", Toast.LENGTH_SHORT).show()
             return
         }
+
         val kategori = kategoriTerpilih[binding.spCategory.selectedItemPosition]
         val tipe = if (binding.rbPengeluaran.isChecked) "Expense" else "Income"
         val tanggal = binding.etDate.text.toString()
         val isSplit = if (tipe == "Expense" && binding.cbSplit.isChecked) 1 else 0
+
+        var splitAmount = binding.etSplitAmount.text.toString()
+        var phoneTeman = friendPhone
+        if (isSplit == 1) {
+            if (friendPhone.isEmpty()) {
+                Toast.makeText(this, "Pilih kontak teman dulu", Toast.LENGTH_SHORT).show()
+                return
+            }
+            if (splitAmount.isEmpty()) {
+                Toast.makeText(this, "Isi nominal patungan", Toast.LENGTH_SHORT).show()
+                return
+            }
+        } else {
+            splitAmount = "0"
+            phoneTeman = ""
+        }
 
         val q = Volley.newRequestQueue(this)
         val url = "http://10.0.2.2/backend/update_transaction.php"
         val stringRequest = object : StringRequest(
             Request.Method.POST, url,
             Response.Listener<String> {
+                Log.d("trx_api", it)
                 val obj = JSONObject(it)
                 if (obj.getString("result") == "SUCCESS") {
                     Toast.makeText(this, "Transaksi diperbarui", Toast.LENGTH_SHORT).show()
-                    finish()
+                    finish() // balik ke riwayat, daftar ter-refresh lewat onResume()
                 } else {
                     Toast.makeText(this, obj.getString("message"), Toast.LENGTH_SHORT).show()
                 }
             },
             Response.ErrorListener {
+                Log.e("trx_api", it.message.toString())
                 Toast.makeText(this, "Gagal terhubung ke server", Toast.LENGTH_SHORT).show()
             }
         ) {
@@ -142,12 +312,14 @@ class EditTransactionActivity : AppCompatActivity() {
                 "transaction_date" to tanggal,
                 "is_recurring" to transaksi.is_recurring.toString(),
                 "is_split_bill" to isSplit.toString(),
-                "friend_phone" to transaksi.friend_phone,
-                "split_amount" to transaksi.split_amount.toString()
+                "friend_phone" to phoneTeman,
+                "split_amount" to splitAmount,
+                "receipt_photo" to (transaksi.receipt_photo ?: "")
             )
         }
         q.add(stringRequest)
     }
+
     private fun ConfirmDelete()
     {
         AlertDialog.Builder(this).setTitle("Hapus Transaksi")
@@ -184,5 +356,4 @@ class EditTransactionActivity : AppCompatActivity() {
         }
         q.add(stringRequest)
     }
-
 }
