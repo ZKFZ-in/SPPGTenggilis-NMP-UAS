@@ -79,4 +79,8 @@ class   MainActivity : AppCompatActivity() {
         val fullName = shared.getString(LoginActivity.FULL_NAME, "User")
         supportActionBar?.title = "Halo, $fullName!"
     }
+
+    fun goToTab(index: Int) {
+        binding.viewPager.currentItem = index
+    }
 }

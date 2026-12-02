@@ -156,7 +156,6 @@ class  TransactionsFragment: Fragment(){
         val url = "http://10.0.2.2/backend/delete_transaction.php"
         val stringRequest = object : StringRequest(Request.Method.POST, url,
             Response.Listener<String> { response ->
-                Log.d("trx_api", response)
                 if (JSONObject(response).getString("result") == "SUCCESS") {
                     Toast.makeText(activity, "Transaksi dihapus", Toast.LENGTH_SHORT).show()
                     loadTransactions()
