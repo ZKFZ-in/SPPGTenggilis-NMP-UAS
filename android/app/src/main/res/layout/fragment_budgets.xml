@@ -142,17 +142,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/rvBudgets" />
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddBudget"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:fontFamily="@font/inter_semibold"
-        android:text="Atur Anggaran"
-        android:textColor="#1E293B"
+        android:contentDescription="Atur Anggaran"
+        android:src="@drawable/baseline_add_circle_24"
         app:backgroundTint="#FFD54F"
-        app:icon="@drawable/baseline_add_circle_24"
-        app:iconTint="#1E293B"
+        app:tint="#1E293B"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

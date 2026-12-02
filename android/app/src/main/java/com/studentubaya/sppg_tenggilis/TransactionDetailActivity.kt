@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.os.PersistableBundle
 import android.util.Base64
 import android.util.Log
 import android.view.View
@@ -14,7 +13,6 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
@@ -30,13 +28,17 @@ class TransactionDetailActivity : AppCompatActivity() {
     private var userId: Int = 0
     private var isFirstLoad: Boolean = true
 
+    companion object {
+        const val EXTRA_TRANSACTION = "TRANSACTION"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityTransactionDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val extra = intent.getSerializableExtra("transaction") as? Transaction
+        val extra = intent.getSerializableExtra(EXTRA_TRANSACTION) as? Transaction
         if (extra == null) {
             Toast.makeText(this, "Data transaksi tidak ditemukan", Toast.LENGTH_SHORT).show()
             finish()
@@ -51,8 +53,8 @@ class TransactionDetailActivity : AppCompatActivity() {
         binding.btnTagihWa.setOnClickListener { tagihViaWhatsApp() }
 
         binding.btnEdit.setOnClickListener {
-            val intent = Intent(this, EditTransactionActivity:: class.java)
-            intent.putExtra("transaction", transaksi)
+            val intent = Intent(this, EditTransactionActivity::class.java)
+            intent.putExtra(EditTransactionActivity.EXTRA_TRANSACTION, transaksi)
             startActivity(intent)
         }
 
@@ -71,8 +73,8 @@ class TransactionDetailActivity : AppCompatActivity() {
     }
 
     private fun bindData(t: Transaction) {
-        val green = ContextCompat.getColor(this, R.color.income_green)
-        val red = ContextCompat.getColor(this, R.color.expense_red)
+        val green = Color.parseColor("#15803D")
+        val red = Color.parseColor("#DC2626")
         val isIncome = t.type == "Income"
 
         binding.txtTitle.text = t.title
@@ -116,7 +118,7 @@ class TransactionDetailActivity : AppCompatActivity() {
                     binding.cardReceipt.visibility = View.GONE
                 }
             } catch (e: Exception) {
-                Log.e("trx_detail", "Gagal deocde struk: ${e.message}")
+                Log.e("trx_detail", "Gagal decode struk: ${e.message}")
                 binding.cardReceipt.visibility = View.GONE
             }
         } else {
@@ -125,7 +127,12 @@ class TransactionDetailActivity : AppCompatActivity() {
     }
 
     private fun tagihViaWhatsApp() {
-        var phone = transaksi.friend_phone.filter { it in '0'..'9' }
+        var phone = ""
+        for (ch in transaksi.friend_phone) {
+            if (ch >= '0' && ch <= '9') {
+                phone += ch
+            }
+        }
         if (phone.startsWith("0")) {
             phone = "62" + phone.substring(1)
         }
@@ -135,17 +142,16 @@ class TransactionDetailActivity : AppCompatActivity() {
             return
         }
 
-        val pesan = "Halo, Jangan lupa ada patungan \"${transaksi.title}\" " +
+        val pesan = "Halo, jangan lupa ada patungan ${transaksi.title} " +
                 "(${transaksi.transaction_date}) kemarin. " +
                 "Bagianmu ${rupiah(transaksi.split_amount)} ya. Makasih banyak!"
 
-        val url = "https://api.whatsapp.com/send?phone=$phone&text=${Uri.encode(pesan)}"
-        try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "Tidak ada aplikasi WhatsApp", Toast.LENGTH_SHORT).show()
-        }
+        val sendIntent = Intent(Intent.ACTION_VIEW)
+        sendIntent.data = Uri.parse(
+            "https://api.whatsapp.com/send?phone=" + phone + "&text=" + pesan
+        )
+        val shareIntent = Intent.createChooser(sendIntent, "Tagih via WhatsApp")
+        startActivity(shareIntent)
     }
 
     private fun refreshTransaction() {
@@ -161,7 +167,13 @@ class TransactionDetailActivity : AppCompatActivity() {
                         val sType = object : TypeToken<List<Transaction>>() {}.type
                         val list: List<Transaction> =
                             Gson().fromJson(obj.getJSONArray("data").toString(), sType)
-                        val updated = list.find { it.id == transaksi.id }
+                        var updated: Transaction? = null
+                        for (item in list) {
+                            if (item.id == transaksi.id) {
+                                updated = item
+                                break
+                            }
+                        }
                         if (updated != null) {
                             transaksi = updated
                             bindData(transaksi)

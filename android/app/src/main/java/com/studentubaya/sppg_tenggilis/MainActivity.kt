@@ -1,12 +1,10 @@
 package com.studentubaya.sppg_tenggilis
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -18,10 +16,9 @@ import com.studentubaya.sppg_tenggilis.databinding.ActivityMainBinding
 class   MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     val fragments: ArrayList<Fragment> = ArrayList()
-    val titles = arrayOf("Home", "Transactions", "Budgets", "Goals", "Profile")
 
     companion object {
-        var targetTab: Int = -1
+        const val REQUEST_REPORT = 1
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,7 +27,7 @@ class   MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
@@ -65,9 +62,6 @@ class   MainActivity : AppCompatActivity() {
 
         // Syncronize navbar sama tampilan
         binding.bottomNav.setOnItemSelectedListener {
-            if(supportFragmentManager.backStackEntryCount > 0) {
-                supportFragmentManager.popBackStack()
-            }
 
             binding.viewPager.currentItem = when (it.itemId) {
                 R.id.itemHome -> 0
@@ -86,14 +80,15 @@ class   MainActivity : AppCompatActivity() {
         val shared: SharedPreferences = getSharedPreferences(sharedFile, Context.MODE_PRIVATE)
         val fullName = shared.getString(LoginActivity.FULL_NAME, "User")
         supportActionBar?.title = "Halo, $fullName!"
-
-        if (targetTab != -1) {
-            binding.viewPager.currentItem = targetTab
-            targetTab = -1
-        }
     }
 
-    fun goToTab(index: Int) {
-        binding.viewPager.currentItem = index
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == Activity.RESULT_OK) {
+            if (requestCode == REQUEST_REPORT) {
+                val tab = data?.getIntExtra(ReportActivity.EXTRA_TARGET_TAB, 0) ?: 0
+                binding.viewPager.currentItem = tab
+            }
+        }
     }
 }

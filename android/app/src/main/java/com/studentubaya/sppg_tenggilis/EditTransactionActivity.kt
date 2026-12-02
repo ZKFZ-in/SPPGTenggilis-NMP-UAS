@@ -1,7 +1,6 @@
 package com.studentubaya.sppg_tenggilis
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -30,22 +29,15 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 
 class EditTransactionActivity : AppCompatActivity() {
     private lateinit var binding: ActivityEditTransactionBinding
     private lateinit var transaksi: Transaction
-    private val judulPengeluaran =
-        listOf("Makanan", "parkir", "Jajan", "kwi", "belanja shopee", "belanja")
-    private val kategoriPengeluaran =
-        listOf("Makan dan Minum", "Transportasi", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
-    private val judulPemasukan =
-        listOf("Gaji", "Kiriman Ortu", "Beasiswa", "Freelance", "Jual Barang", "Hadiah / Bonus")
-    private val kategoriPemasukan =
-        listOf("Uang Saku", "Gaji / Upah", "Beasiswa", "Penjualan", "Cashback", "Lainnya")
-    private var kategoriTerpilih = kategoriPengeluaran
+    private val kategoriPengeluaran = arrayOf("Makan dan Minum", "Transportasi", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
+    private val kategoriPemasukan = arrayOf("Uang Saku", "Gaji / Upah", "Beasiswa", "Penjualan", "Cashback", "Lainnya")
+    private var kategoriTerpilih: ArrayList<String> = ArrayList()
     private var userID = 0
 
     private var friendPhone = ""
@@ -55,6 +47,7 @@ class EditTransactionActivity : AppCompatActivity() {
         const val REQ_PICK_CONTACT = 1
         const val REQ_CAMERA = 2
         const val REQ_CAMERA_PERMISSION = 3
+        const val EXTRA_TRANSACTION = "TRANSACTION"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,7 +56,7 @@ class EditTransactionActivity : AppCompatActivity() {
         binding = ActivityEditTransactionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        transaksi = intent.getSerializableExtra("transaction") as Transaction
+        transaksi = intent.getSerializableExtra(EXTRA_TRANSACTION) as Transaction
 
         val shared = getSharedPreferences(packageName, Context.MODE_PRIVATE)
         userID = shared.getInt(LoginActivity.USER_ID, 0)
@@ -106,11 +99,11 @@ class EditTransactionActivity : AppCompatActivity() {
                 binding.layoutSplitDetail.visibility=View.GONE
             }
         }
-        binding.btnPickContact.setOnClickListener { pickContant() }
+        binding.btnPickContact.setOnClickListener { pickContact() }
         binding.btnRemoveContact.setOnClickListener { clearContact() }
 
         val fotoLama = transaksi.receipt_photo
-        if(!fotoLama.isNullOrEmpty()) {
+        if (!fotoLama.isNullOrEmpty()) {
             receiptBase64 = fotoLama
             try {
                 val bytes = Base64.decode(fotoLama, Base64.DEFAULT)
@@ -118,22 +111,28 @@ class EditTransactionActivity : AppCompatActivity() {
                 if (bmp != null) {
                     binding.imgReceipt.setImageBitmap(bmp)
                     binding.txtReceiptName.text = "Struk tersimpan"
-                    binding.txtReceiptInfo.text ="{bytes.size / 1024} KB Tersimpan di Server"
+                    binding.txtReceiptInfo.text = "${bytes.size / 1024} KB Tersimpan di Server"
                     binding.layoutReceipt.visibility = View.VISIBLE
                 }
             } catch (e: Exception) {
-                Log.e("trx_recipt", "Gagal decode: ${e.message}")
+                Log.e("trx_receipt", "Gagal decode: ${e.message}")
             }
         }
 
         binding.btnTakePhoto.setOnClickListener { openCamera() }
         binding.btnRetake.setOnClickListener { openCamera() }
-        binding.btnDeleteReceipt.setOnClickListener { clearRecipt() }
+        binding.btnDeleteReceipt.setOnClickListener { clearReceipt() }
     }
 
     private fun showMode(isPengeluaran: Boolean, pilihan: String?) {
-        val daftar = (if (isPengeluaran) kategoriPengeluaran else kategoriPemasukan).toMutableList()
-        if (pilihan != null && !daftar.contains(pilihan)) daftar.add(0, pilihan)
+        val sumber = if (isPengeluaran) kategoriPengeluaran else kategoriPemasukan
+        val daftar = ArrayList<String>()
+        for (k in sumber) {
+            daftar.add(k)
+        }
+        if (pilihan != null && !daftar.contains(pilihan)) {
+            daftar.add(0, pilihan)
+        }
         kategoriTerpilih = daftar
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, daftar)
@@ -143,8 +142,9 @@ class EditTransactionActivity : AppCompatActivity() {
 
         binding.layoutKhusus.visibility = if (isPengeluaran) View.VISIBLE else View.GONE
     }
-    private fun pickContant(){
-        val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+    private fun pickContact() {
+        val intent = Intent(Intent.ACTION_PICK)
+        intent.type = ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE
         startActivityForResult(intent, REQ_PICK_CONTACT)
     }
 
@@ -202,23 +202,30 @@ class EditTransactionActivity : AppCompatActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        if (resultCode != RESULT_OK) return
-
-        if (requestCode == REQ_PICK_CONTACT) {
-            val uri = data?.data ?: return
-            val kolom = arrayOf(
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                ContactsContract.CommonDataKinds.Phone.NUMBER
-            )
-            contentResolver.query(uri, kolom, null, null, null)?.use { c ->
-                if (c.moveToFirst()) {
-                    friendPhone = normalisasiNomer(c.getString(1) ?: "")
-                    showContact(c.getString(0) ?: "Teman")
+        if (resultCode == RESULT_OK) {
+            if (requestCode == REQ_PICK_CONTACT) {
+                val contactUri = data?.data
+                if (contactUri != null) {
+                    val projection = arrayOf(
+                        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        ContactsContract.CommonDataKinds.Phone.NUMBER
+                    )
+                    val cursor = contentResolver.query(contactUri, projection, null, null, null)
+                    if (cursor != null && cursor.moveToFirst()) {
+                        val nama = cursor.getString(0) ?: "Teman"
+                        val hp = cursor.getString(1) ?: ""
+                        friendPhone = normalisasiNomer(hp)
+                        showContact(nama)
+                        cursor.close()
+                    }
+                }
+            } else if (requestCode == REQ_CAMERA) {
+                val extras = data?.extras
+                val bmp = extras?.get("data") as? Bitmap
+                if (bmp != null) {
+                    showReceipt(bmp)
                 }
             }
-        } else if (requestCode == REQ_CAMERA) {
-            val bmp = data?.extras?.get("data") as? Bitmap
-            if (bmp != null) showReceipt(bmp)
         }
     }
 
@@ -229,7 +236,13 @@ class EditTransactionActivity : AppCompatActivity() {
     }
 
     private fun showContact(name: String) {
-        val initials = name.trim().split(" ").take(2).joinToString("") { it.take(1).uppercase() }
+        val parts = name.trim().split(" ")
+        var initials = ""
+        for (p in parts) {
+            if (p.isNotEmpty() && initials.length < 2) {
+                initials += p.substring(0, 1).uppercase()
+            }
+        }
         binding.txtInitials.text = initials
         binding.txtContactName.text = name
         binding.txtContactPhone.text = "+$friendPhone"
@@ -242,23 +255,17 @@ class EditTransactionActivity : AppCompatActivity() {
     }
 
     private fun showReceipt(bmp: Bitmap) {
-        val waktu = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val bytes = bitmapToJpeg(bmp)
+        receiptBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+
+        val waktu = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Calendar.getInstance().time)
         binding.imgReceipt.setImageBitmap(bmp)
         binding.txtReceiptName.text = "struk_$waktu.jpg"
-        binding.txtReceiptInfo.text = "Memproses gambar..."
+        binding.txtReceiptInfo.text = "${bytes.size / 1024} KB Siap diunggah"
         binding.layoutReceipt.visibility = View.VISIBLE
-
-        Thread {
-            val bytes = bitmapToJpeg(bmp)
-            val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
-            runOnUiThread {
-                receiptBase64 = encoded
-                binding.txtReceiptInfo.text = "${bytes.size / 1024} KB Siap diunggah"
-            }
-        }.start()
     }
 
-    private fun clearRecipt() {
+    private fun clearReceipt() {
         receiptBase64 = ""
         binding.layoutReceipt.visibility = View.GONE
     }

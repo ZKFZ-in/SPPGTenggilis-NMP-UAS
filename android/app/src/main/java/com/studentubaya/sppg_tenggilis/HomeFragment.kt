@@ -16,14 +16,11 @@ import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import com.studentubaya.sppg_tenggilis.databinding.FragmentHomeBinding
 import org.json.JSONObject
-import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
-import android.app.AlertDialog
 import android.content.Intent
-import com.studentubaya.sppg_tenggilis.databinding.DialogUpdateSaldoBinding
-import android.content.res.ColorStateList
 import android.graphics.Color
+import java.text.SimpleDateFormat
 
 class HomeFragment : Fragment() {
     private lateinit var binding: FragmentHomeBinding
@@ -46,11 +43,13 @@ class HomeFragment : Fragment() {
         val sharedFile = requireActivity().packageName
         val shared: SharedPreferences = requireActivity().getSharedPreferences(sharedFile, Context.MODE_PRIVATE)
         userId = shared.getInt(LoginActivity.USER_ID, 0)
-        val fullName = shared.getString(LoginActivity.FULL_NAME, "User")
 
         // Tombol update saldo yang di card atas
         binding.btnUpdateSaldo.setOnClickListener {
-            showUpdateSaldoDialog()
+            val intent = Intent(requireContext(), UpdateSaldoActivity::class.java)
+            intent.putExtra(UpdateSaldoActivity.EXTRA_BALANCE, currentBalance)
+            intent.putExtra(UpdateSaldoActivity.EXTRA_PAYDAY, currentPaydayDate)
+            startActivity(intent)
         }
 
         // Tombol kalender di survival mode
@@ -66,7 +65,7 @@ class HomeFragment : Fragment() {
 
         binding.btnToolSplitBill.setOnClickListener {
             val intent = Intent(requireContext(), AddTransactionActivity::class.java)
-            intent.putExtra("AUTO_SPLIT", true)
+            intent.putExtra(AddTransactionActivity.EXTRA_AUTO_SPLIT, true)
             startActivity(intent)
         }
 
@@ -76,7 +75,7 @@ class HomeFragment : Fragment() {
 
         binding.btnToolLaporan.setOnClickListener {
             val intent = Intent(requireContext(), ReportActivity::class.java)
-            startActivity(intent)
+            requireActivity().startActivityForResult(intent, MainActivity.REQUEST_REPORT)
         }
     }
 
@@ -136,14 +135,14 @@ class HomeFragment : Fragment() {
                                 investment = data.getDouble("total_investment")
                             }
 
-                            binding.txtBalance.text = formatRupiah(balance)
-                            binding.txtDailyLimit.text = formatRupiah(dailyLimit)
+                            binding.txtBalance.text = rupiah(balance)
+                            binding.txtDailyLimit.text = rupiah(dailyLimit)
                             binding.progressSurvival.progress = healthPercent
 
-                            binding.txtIncome.text = formatRupiah(income)
-                            binding.txtExpense.text = formatRupiah(expense)
-                            binding.txtSavings.text = formatRupiah(savings)
-                            binding.txtInvestment.text = formatRupiah(investment)
+                            binding.txtIncome.text = rupiah(income)
+                            binding.txtExpense.text = rupiah(expense)
+                            binding.txtSavings.text = rupiah(savings)
+                            binding.txtInvestment.text = rupiah(investment)
 
                             if(paydayDate == "" || paydayDate == "-") {
                                 binding.txtSurvivalInfo.text = "Belum diset, klik tombol kalender ya bro..."
@@ -176,56 +175,33 @@ class HomeFragment : Fragment() {
         q.add(stringRequest)
     }
 
-    private fun showUpdateSaldoDialog() {
-        val dialogBinding = DialogUpdateSaldoBinding.inflate(layoutInflater)
-
-        if (currentBalance > 0) {
-            dialogBinding.edtSaldo.setText(currentBalance.toLong().toString())
-        }
-
-        val builder = AlertDialog.Builder(requireContext())
-        builder.setTitle("Update Sisa Saldo Kamu")
-        builder.setMessage("Saldo ini dipake untuk menghitung batas jajan harian di Survival Mode")
-        builder.setView(dialogBinding.root)
-
-        builder.setPositiveButton("Simpan") { _, _ ->
-            val inputText = dialogBinding.edtSaldo.text.toString().trim()
-            val newBalance = inputText.toDoubleOrNull()
-            if(newBalance == null || newBalance < 0) {
-                Toast.makeText(activity, "Saldo ga boleh kosong yaa...", Toast.LENGTH_SHORT).show()
-            } else {
-                if (currentPaydayDate.isEmpty()) {
-                    Toast.makeText(activity, "Pilih tanggal kiriman berikutnya dulu", Toast.LENGTH_SHORT).show()
-                    showDatePicker(newBalance)
-                } else {
-                    updateSurvivalData(newBalance, currentPaydayDate)
-                }
-            }
-        }
-        builder.setNegativeButton("Batal") { dialog, _ ->
-            dialog.dismiss()
-        }
-        builder.show()
-    }
-
     private fun showDatePicker(balanceToSave: Double) {
-        val tomorrow = Calendar.getInstance()
-        tomorrow.add(Calendar.DAY_OF_MONTH, 1)
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
 
-        val dpd =
-            DatePickerDialog(requireContext(), { _, selectedYear, selectedMonth, selectedDay ->
-                val realMonth = selectedMonth + 1
-                val monthStr = if (realMonth < 10) "0$realMonth" else "$realMonth"
-                val dayStr = if (selectedDay < 10) "0$selectedDay" else "$selectedDay"
+        val dpd = DatePickerDialog(
+            requireContext(),
+            { _, selectedYear, selectedMonth, selectedDay ->
+                val picked = Calendar.getInstance()
+                picked.set(selectedYear, selectedMonth, selectedDay, 0, 0, 0)
 
-                val formattedDate = "$selectedYear-$monthStr-$dayStr"
-                updateSurvivalData(balanceToSave, formattedDate)
+                val todayEnd = Calendar.getInstance()
+                todayEnd.set(Calendar.HOUR_OF_DAY, 23)
+                todayEnd.set(Calendar.MINUTE, 59)
+                todayEnd.set(Calendar.SECOND, 59)
+
+                if (picked.after(todayEnd)) {
+                    val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                    val formattedDate = fmt.format(picked.time)
+                    updateSurvivalData(balanceToSave, formattedDate)
+                } else {
+                    Toast.makeText(activity, "Pilih tanggal minimal besok...", Toast.LENGTH_SHORT).show()
+                }
             },
-                tomorrow.get(Calendar.YEAR),
-                tomorrow.get(Calendar.MONTH),
-                tomorrow.get(Calendar.DAY_OF_MONTH)
-            )
-        dpd.datePicker.minDate = tomorrow.timeInMillis
+            year, month, day
+        )
         dpd.show()
     }
 
@@ -272,36 +248,29 @@ class HomeFragment : Fragment() {
         q.add(stringRequest)
     }
 
-    private fun formatRupiah(number: Double): String {
-        val localeID = Locale("in", "ID")
-        val formatAngka = NumberFormat.getNumberInstance(localeID)
-        formatAngka.maximumFractionDigits = 0
-        return "Rp ${formatAngka.format(number)}"
-    }
-
     private fun updateSurvivalStatus(healthPercent: Int, daysRemaining: Int, isDateSet: Boolean) {
-        if(!isDateSet) {
+        if (!isDateSet) {
             binding.progressSurvival.progress = 0
-            binding.progressSurvival.progressTintList = ColorStateList.valueOf(Color.parseColor("#9CA3AF"))
+            binding.txtSurvivalInfo.setTextColor(Color.parseColor("#64748B"))
             binding.txtSurvivalInfo.text = "Belum diset bro, klik ikon kalender yaa"
         } else {
             binding.progressSurvival.progress = healthPercent
 
             var statusText = ""
-            var barColor = ""
+            var statusColor = ""
 
-            if(healthPercent >= 70) {
+            if (healthPercent >= 70) {
                 statusText = "Mode Sultan"
-                barColor = "#2563EB"
+                statusColor = "#2563EB"
             } else if (healthPercent >= 35) {
                 statusText = "Masih Aman"
-                barColor = "#FFA500"
+                statusColor = "#D97706"
             } else {
                 statusText = "Mode Kritis"
-                barColor = "#930031"
+                statusColor = "#930031"
             }
 
-            binding.progressSurvival.progressTintList = ColorStateList.valueOf(Color.parseColor(barColor))
+            binding.txtSurvivalInfo.setTextColor(Color.parseColor(statusColor))
             binding.txtSurvivalInfo.text = "$statusText\nSisa $daysRemaining hari lagi, Kiriman $currentPaydayDate"
         }
     }

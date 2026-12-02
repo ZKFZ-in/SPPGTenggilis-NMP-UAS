@@ -97,16 +97,15 @@
         app:layout_constraintTop_toTopOf="@id/rvTransactions" app:layout_constraintBottom_toBottomOf="@id/rvTransactions"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:text="Catat Transaksi"
-        android:textColor="#1E293B"
+        android:contentDescription="Catat Transaksi"
+        android:src="@drawable/baseline_add_circle_24"
         app:backgroundTint="#FFD54F"
-        app:icon="@drawable/baseline_add_circle_24"
-        app:iconTint="#1E293B"
+        app:tint="#1E293B"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

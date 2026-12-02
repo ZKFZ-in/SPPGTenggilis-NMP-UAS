@@ -1,18 +1,16 @@
 package com.studentubaya.sppg_tenggilis
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
@@ -20,27 +18,21 @@ import com.android.volley.toolbox.Volley
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.studentubaya.sppg_tenggilis.databinding.ActivityReportBinding
-import com.studentubaya.sppg_tenggilis.databinding.RowReportBinding
-import com.studentubaya.sppg_tenggilis.databinding.RowReportDetailBinding
 import org.json.JSONObject
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.util.Date
+import java.util.Calendar
 import java.util.Locale
 
 class ReportActivity : AppCompatActivity() {
+    companion object {
+        const val EXTRA_TARGET_TAB = "TARGET_TAB"
+    }
     private lateinit var binding: ActivityReportBinding
     private var userId = 0
     private var bulanTahun = ""
     private var shareText = ""
 
-    private val warna = intArrayOf(
-        Color.parseColor("#F59E0B"),
-        Color.parseColor("#3D6379"),
-        Color.parseColor("#F7E8A0"),
-        Color.parseColor("#B72A4E"),
-        Color.parseColor("#D8C4B0")
-    )
+    private var reportList: ArrayList<CategoryTotal> = ArrayList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,13 +43,16 @@ class ReportActivity : AppCompatActivity() {
         val shared: SharedPreferences = getSharedPreferences(packageName, Context.MODE_PRIVATE)
         userId = shared.getInt(LoginActivity.USER_ID, 0)
 
-        bulanTahun = SimpleDateFormat("MMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
+        val cal = Calendar.getInstance()
+        bulanTahun = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(cal.time)
         binding.txtMonth.text = bulanTahun
 
         binding.btnBack.setOnClickListener { finish() }
 
         binding.txtSemuaTransaksi.setOnClickListener {
-            MainActivity.targetTab = 1
+            val intent = Intent()
+            intent.putExtra(EXTRA_TARGET_TAB, 1)
+            setResult(Activity.RESULT_OK, intent)
             finish()
         }
 
@@ -80,15 +75,16 @@ class ReportActivity : AppCompatActivity() {
                     val obj = JSONObject(response)
                     if (obj.getString("result") == "SUCCESS") {
                         val sType = object : TypeToken<List<Transaction>>() {}.type
-                        val data: List<Transaction> =
-                            Gson().fromJson(obj.getJSONArray("data").toString(), sType)
+                        val data = Gson().fromJson(
+                            obj.getJSONArray("data").toString(), sType
+                        ) as ArrayList<Transaction>
                         buildReport(data)
                     } else {
-                        showReport(emptyList(), 0.0)
+                        showReport(ArrayList(), 0.0)
                     }
                 } catch (e: Exception) {
                     Log.e("report_api", "JSON Error: ${e.message}")
-                    showReport(emptyList(), 0.0)
+                    showReport(ArrayList(), 0.0)
                 }
             },
             Response.ErrorListener {
@@ -99,71 +95,70 @@ class ReportActivity : AppCompatActivity() {
     }
 
     private fun buildReport(data: List<Transaction>) {
-        val prefix = LocalDate.now().toString().substring(0, 7)
-        val pengeluaran = data.filter {
-            it.type == "Expense" && it.transaction_date.startsWith(prefix)
-        }
-        val total = pengeluaran.sumOf { it.amount }
+        val cal = Calendar.getInstance()
+        val prefix = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(cal.time)
 
-        val urut = pengeluaran
-            .groupBy { it.category }
-            .map { CategoryTotal(it.key, it.value.sumOf { t -> t.amount }) }
-            .sortedByDescending { it.amount }
+        var total = 0.0
+        val tempList: ArrayList<CategoryTotal> = ArrayList()
 
-        val items = if (urut.size > 5) {
-            urut.take(4) + CategoryTotal("Lain-lain", urut.drop(4).sumOf { it.amount })
-        } else {
-            urut
+        for (t in data) {
+            if (t.type == "Expense" && t.transaction_date.startsWith(prefix)) {
+                total += t.amount
+
+                var found = false
+                for (item in tempList) {
+                    if (item.name == t.category) {
+                        item.amount += t.amount
+                        found = true
+                        break
+                    }
+                }
+                if (!found) {
+                    tempList.add(CategoryTotal(t.category, t.amount, 0))
+                }
+            }
         }
-        showReport(items, total)
+
+        for (i in 0 until tempList.size) {
+            for (j in i + 1 until tempList.size) {
+                if (tempList[j].amount > tempList[i].amount) {
+                    val tukar = tempList[i]
+                    tempList[i] = tempList[j]
+                    tempList[j] = tukar
+                }
+            }
+        }
+
+        if (total > 0) {
+            for (item in tempList) {
+                item.percent = ((item.amount / total) * 100).toInt()
+            }
+        }
+        showReport(tempList, total)
     }
 
-    private fun showReport(items: List<CategoryTotal>, total: Double) {
+    private fun showReport(items: ArrayList<CategoryTotal>, total: Double) {
         binding.txtTotal.text = rupiah(total)
-        binding.layoutBar.removeAllViews()
-        binding.layoutLegend.removeAllViews()
-        binding.layoutDetail.removeAllViews()
+        reportList.clear()
+        reportList.addAll(items)
 
-        if (items.isEmpty() || total <= 0) {
+        binding.rvReport.layoutManager = LinearLayoutManager(this)
+        binding.rvReport.setHasFixedSize(true)
+        binding.rvReport.adapter = ReportAdapter(reportList)
+
+        if (reportList.isEmpty() || total <= 0) {
             binding.txtEmpty.visibility = View.VISIBLE
             shareText = ""
             return
         }
         binding.txtEmpty.visibility = View.GONE
 
-        val teks = StringBuilder()
-        teks.append("Laporan Pengeluaran $bulanTahun\n")
-        teks.append("Total: ${rupiah(total)}\n\n")
-
-        items.forEachIndexed { i, item ->
-            val color = warna[i % warna.size]
-            val persen = item.amount / total * 100
-
-            val segmen = View(this)
-            segmen.setBackgroundColor(color)
-            segmen.layoutParams = LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.MATCH_PARENT, persen.toFloat()
-            )
-            binding.layoutBar.addView(segmen)
-
-            val report = RowReportBinding.inflate(layoutInflater, binding.layoutLegend, false)
-            report.txtDot.setTextColor(color)
-            report.txtName.text = item.name
-            report.txtPercent.text = "${Math.round(persen)}%"
-            report.txtAmountShort.text =
-                "Rp " + String.format(Locale.US, "%.1f", item.amount / 1000) + "k"
-            binding.layoutLegend.addView(report.root)
-
-            val detail = RowReportDetailBinding.inflate(layoutInflater, binding.layoutDetail, false)
-            detail.txtDetailName.text = item.name
-            detail.txtDetailAmount.text = rupiah(item.amount)
-            detail.progress.progress = Math.round(persen).toInt()
-            detail.progress.progressTintList = ColorStateList.valueOf(color)
-            binding.layoutDetail.addView(detail.root)
-
-            teks.append("- ${item.name}: ${rupiah(item.amount)} (${Math.round(persen)}%)\n")
+        var teks = "Laporan Pengeluaran $bulanTahun\n"
+        teks += "Total: ${rupiah(total)}\n\n"
+        for (item in reportList) {
+            teks += "- ${item.name}: ${rupiah(item.amount)} (${item.percent}%)\n"
         }
-        shareText = teks.toString()
+        shareText = teks
     }
 
     private fun shareReport() {
@@ -171,10 +166,12 @@ class ReportActivity : AppCompatActivity() {
             Toast.makeText(this, "Belum ada data untuk dibagikan", Toast.LENGTH_SHORT).show()
             return
         }
-        val intent = Intent(Intent.ACTION_SEND)
-        intent.type = "text/plain"
-        intent.putExtra(Intent.EXTRA_SUBJECT, "Laporan Pengeluaran $bulanTahun")
-        intent.putExtra(Intent.EXTRA_TEXT, shareText)
-        startActivity(Intent.createChooser(intent, "Bagikan laporan via"))
+        val sendIntent = Intent()
+        sendIntent.action = Intent.ACTION_SEND
+        sendIntent.putExtra(Intent.EXTRA_SUBJECT, "Laporan Pengeluaran $bulanTahun")
+        sendIntent.putExtra(Intent.EXTRA_TEXT, shareText)
+        sendIntent.type = "text/plain"
+        val shareIntent = Intent.createChooser(sendIntent, "Bagikan laporan via")
+        startActivity(shareIntent)
     }
 }

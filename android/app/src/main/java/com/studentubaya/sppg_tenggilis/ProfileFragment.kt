@@ -64,9 +64,9 @@ class ProfileFragment : Fragment() {
         }
 
         binding.btnCallSupport.setOnClickListener {
-            val dialIntent = Intent(Intent.ACTION_DIAL)
-            dialIntent.data = Uri.parse("tel:0312981000")
-            startActivity(dialIntent)
+            val webIntent = Intent(Intent.ACTION_VIEW)
+            webIntent.data = Uri.parse("https://www.ubaya.ac.id")
+            startActivity(webIntent)
         }
 
         binding.btnOpenMaps.setOnClickListener {

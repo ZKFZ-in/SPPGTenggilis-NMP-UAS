@@ -8,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.android.volley.Request
@@ -22,8 +21,8 @@ import org.json.JSONObject
 import android.content.Intent
 
 class  TransactionsFragment: Fragment(){
-    private lateinit var  binding: FragmentTransactionsBinding
-    private var userId=0
+    private lateinit var binding: FragmentTransactionsBinding
+    private var userId = 0
     var transactions: ArrayList<Transaction> = ArrayList()
     var groups: ArrayList<TransactionGroup> = ArrayList()
     var filterType = "All"
@@ -60,18 +59,19 @@ class  TransactionsFragment: Fragment(){
         if (userId != 0) loadTransactions()
     }
 
-    private fun loadTransactions() {
+    fun loadTransactions() {
         val q = Volley.newRequestQueue(activity)
         val url = "http://10.0.2.2/backend/get_transaction.php?id=$userId"
 
-        val stringRequest = StringRequest(Request.Method.GET, url,
+        val stringRequest = StringRequest(
+            Request.Method.GET, url,
             Response.Listener<String> { response ->
                 if (activity != null) {
                     Log.d("trx_api", response)
                     val obj = JSONObject(response)
                     if (obj.getString("result") == "SUCCESS") {
                         val data = obj.getJSONArray("data")
-                        val sType = object : TypeToken<List<Transaction>>() { }.type
+                        val sType = object : TypeToken<List<Transaction>>() {}.type
                         transactions = Gson().fromJson(data.toString(), sType) as ArrayList<Transaction>
                         updateSummary()
                         applyFilter()
@@ -86,13 +86,21 @@ class  TransactionsFragment: Fragment(){
                 if (activity != null) {
                     Toast.makeText(activity, "Gagal memuat transaksi", Toast.LENGTH_SHORT).show()
                 }
-            })
+            }
+        )
         q.add(stringRequest)
     }
 
     private fun updateSummary() {
-        val income = transactions.filter { it.type == "Income" }.sumOf { it.amount }
-        val expense = transactions.filter { it.type == "Expense" }.sumOf { it.amount }
+        var income = 0.0
+        var expense = 0.0
+        for (t in transactions) {
+            if (t.type == "Income") {
+                income += t.amount
+            } else {
+                expense += t.amount
+            }
+        }
         binding.txtIncomeShort.text = "+ " + rupiahShort(income)
         binding.txtIncomeFull.text = "+" + rupiah(income)
         binding.txtExpenseShort.text = "- " + rupiahShort(expense)
@@ -100,17 +108,16 @@ class  TransactionsFragment: Fragment(){
     }
 
     private fun applyFilter() {
-        val filtered = transactions.filter {
-            (filterType == "All" || it.type == filterType)
-        }
-
         groups = ArrayList()
-        for (t in filtered) {
-            val last = groups.lastOrNull()
-            if (last != null && last.date == t.transaction_date) {
-                last.items.add(t)
-            } else {
-                groups.add(TransactionGroup(t.transaction_date, arrayListOf(t)))
+        for (t in transactions) {
+            if (filterType == "All" || t.type == filterType) {
+                if (groups.size > 0 && groups[groups.size - 1].date == t.transaction_date) {
+                    groups[groups.size - 1].items.add(t)
+                } else {
+                    val listBaru = ArrayList<Transaction>()
+                    listBaru.add(t)
+                    groups.add(TransactionGroup(t.transaction_date, listBaru))
+                }
             }
         }
         updateList()
@@ -120,54 +127,12 @@ class  TransactionsFragment: Fragment(){
         with(binding.rvTransactions) {
             layoutManager = LinearLayoutManager(activity)
             setHasFixedSize(true)
-            adapter = TransactionAdapter(groups, onItemClick = { t->
-                val intent = Intent(requireContext(), TransactionDetailActivity::class.java)
-                intent.putExtra("transaction",t)
-                startActivity(intent)
-            }, onItemLongClick={t->confirmDelete(t)})
+            adapter = TransactionAdapter(groups)
         }
-        binding.txtEmpty.visibility = if (groups.isEmpty()) View.VISIBLE else View.GONE
-    }
-
-    private fun showActionDialog(t: Transaction) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(t.title)
-            .setItems(arrayOf("Detail", "Edit", "Hapus")) { _, which ->
-                if (which == 2) {
-                    confirmDelete(t)
-                } else {
-                    Toast.makeText(activity, "Belum dibuat", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .show()
-    }
-
-    private fun confirmDelete(t: Transaction) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Hapus transaksi?")
-            .setMessage("\"${t.title}\" akan dihapus permanen.")
-            .setPositiveButton("Hapus") { _, _ -> deleteTransaction(t) }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
-    private fun deleteTransaction(t: Transaction) {
-        val q = Volley.newRequestQueue(activity)
-        val url = "http://10.0.2.2/backend/delete_transaction.php"
-        val stringRequest = object : StringRequest(Request.Method.POST, url,
-            Response.Listener<String> { response ->
-                if (JSONObject(response).getString("result") == "SUCCESS") {
-                    Toast.makeText(activity, "Transaksi dihapus", Toast.LENGTH_SHORT).show()
-                    loadTransactions()
-                }
-            },
-            Response.ErrorListener { Log.e("trx_api", it.message.toString()) }
-        ) {
-            override fun getParams() = hashMapOf(
-                "id" to t.id.toString(),
-                "user_id" to userId.toString()
-            )
+        if (groups.isEmpty()) {
+            binding.txtEmpty.visibility = View.VISIBLE
+        } else {
+            binding.txtEmpty.visibility = View.GONE
         }
-        q.add(stringRequest)
     }
 }
