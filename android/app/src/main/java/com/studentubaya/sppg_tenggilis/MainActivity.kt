@@ -20,6 +20,10 @@ class   MainActivity : AppCompatActivity() {
     val fragments: ArrayList<Fragment> = ArrayList()
     val titles = arrayOf("Home", "Transactions", "Budgets", "Goals", "Profile")
 
+    companion object {
+        var targetTab: Int = -1
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // enable edge to edge biarin saja yh ges hehehe
@@ -61,6 +65,10 @@ class   MainActivity : AppCompatActivity() {
 
         // Syncronize navbar sama tampilan
         binding.bottomNav.setOnItemSelectedListener {
+            if(supportFragmentManager.backStackEntryCount > 0) {
+                supportFragmentManager.popBackStack()
+            }
+
             binding.viewPager.currentItem = when (it.itemId) {
                 R.id.itemHome -> 0
                 R.id.itemTransactions -> 1
@@ -78,6 +86,11 @@ class   MainActivity : AppCompatActivity() {
         val shared: SharedPreferences = getSharedPreferences(sharedFile, Context.MODE_PRIVATE)
         val fullName = shared.getString(LoginActivity.FULL_NAME, "User")
         supportActionBar?.title = "Halo, $fullName!"
+
+        if (targetTab != -1) {
+            binding.viewPager.currentItem = targetTab
+            targetTab = -1
+        }
     }
 
     fun goToTab(index: Int) {

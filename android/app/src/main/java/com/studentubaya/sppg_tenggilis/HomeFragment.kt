@@ -75,7 +75,8 @@ class HomeFragment : Fragment() {
         }
 
         binding.btnToolLaporan.setOnClickListener {
-            Toast.makeText(activity, "Sabar bro, belum dicoding ini hehe", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), ReportActivity::class.java)
+            startActivity(intent)
         }
     }
 

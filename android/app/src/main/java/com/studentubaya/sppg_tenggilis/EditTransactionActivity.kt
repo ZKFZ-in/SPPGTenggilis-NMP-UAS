@@ -1,11 +1,13 @@
 package com.studentubaya.sppg_tenggilis
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.provider.MediaStore
@@ -23,9 +25,6 @@ import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
-import com.studentubaya.sppg_tenggilis.AddTransactionActivity.Companion.REQ_CAMERA
-import com.studentubaya.sppg_tenggilis.AddTransactionActivity.Companion.REQ_CAMERA_PERMISSION
-import com.studentubaya.sppg_tenggilis.AddTransactionActivity.Companion.REQ_PICK_CONTACT
 import com.studentubaya.sppg_tenggilis.databinding.ActivityEditTransactionBinding
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -41,7 +40,7 @@ class EditTransactionActivity : AppCompatActivity() {
     private val judulPengeluaran =
         listOf("Makanan", "parkir", "Jajan", "kwi", "belanja shopee", "belanja")
     private val kategoriPengeluaran =
-        listOf("Makan dan Minum", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
+        listOf("Makan dan Minum", "Transportasi", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
     private val judulPemasukan =
         listOf("Gaji", "Kiriman Ortu", "Beasiswa", "Freelance", "Jual Barang", "Hadiah / Bonus")
     private val kategoriPemasukan =
@@ -70,10 +69,6 @@ class EditTransactionActivity : AppCompatActivity() {
         userID = shared.getInt(LoginActivity.USER_ID, 0)
 
         binding.btnBack.setOnClickListener { finish() }
-
-        val metode = arrayOf("Uang Tunai", "Transfer Bank", "E-Wallet")
-        val payAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, metode)
-        payAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
 
         binding.etTitle.setText(transaksi.title)
         binding.etAmount.setText(transaksi.amount.toLong().toString())
@@ -113,6 +108,27 @@ class EditTransactionActivity : AppCompatActivity() {
         }
         binding.btnPickContact.setOnClickListener { pickContant() }
         binding.btnRemoveContact.setOnClickListener { clearContact() }
+
+        val fotoLama = transaksi.receipt_photo
+        if(!fotoLama.isNullOrEmpty()) {
+            receiptBase64 = fotoLama
+            try {
+                val bytes = Base64.decode(fotoLama, Base64.DEFAULT)
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp != null) {
+                    binding.imgReceipt.setImageBitmap(bmp)
+                    binding.txtReceiptName.text = "Struk tersimpan"
+                    binding.txtReceiptInfo.text ="{bytes.size / 1024} KB Tersimpan di Server"
+                    binding.layoutReceipt.visibility = View.VISIBLE
+                }
+            } catch (e: Exception) {
+                Log.e("trx_recipt", "Gagal decode: ${e.message}")
+            }
+        }
+
+        binding.btnTakePhoto.setOnClickListener { openCamera() }
+        binding.btnRetake.setOnClickListener { openCamera() }
+        binding.btnDeleteReceipt.setOnClickListener { clearRecipt() }
     }
 
     private fun showMode(isPengeluaran: Boolean, pilihan: String?) {
@@ -226,14 +242,25 @@ class EditTransactionActivity : AppCompatActivity() {
     }
 
     private fun showReceipt(bmp: Bitmap) {
-        val bytes = bitmapToJpeg(bmp)
-        receiptBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-
         val waktu = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         binding.imgReceipt.setImageBitmap(bmp)
         binding.txtReceiptName.text = "struk_$waktu.jpg"
-        binding.txtReceiptInfo.text = "${bytes.size / 1024} KB • Siap diunggah"
+        binding.txtReceiptInfo.text = "Memproses gambar..."
         binding.layoutReceipt.visibility = View.VISIBLE
+
+        Thread {
+            val bytes = bitmapToJpeg(bmp)
+            val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            runOnUiThread {
+                receiptBase64 = encoded
+                binding.txtReceiptInfo.text = "${bytes.size / 1024} KB Siap diunggah"
+            }
+        }.start()
+    }
+
+    private fun clearRecipt() {
+        receiptBase64 = ""
+        binding.layoutReceipt.visibility = View.GONE
     }
 
     private fun showDatePicker() {
@@ -282,6 +309,8 @@ class EditTransactionActivity : AppCompatActivity() {
             phoneTeman = ""
         }
 
+        val struk = if (tipe == "Expense") receiptBase64 else ""
+
         val q = Volley.newRequestQueue(this)
         val url = "http://10.0.2.2/backend/update_transaction.php"
         val stringRequest = object : StringRequest(
@@ -313,7 +342,7 @@ class EditTransactionActivity : AppCompatActivity() {
                 "is_split_bill" to isSplit.toString(),
                 "friend_phone" to phoneTeman,
                 "split_amount" to splitAmount,
-                "receipt_photo" to (transaksi.receipt_photo ?: "")
+                "receipt_photo" to struk
             )
         }
         q.add(stringRequest)

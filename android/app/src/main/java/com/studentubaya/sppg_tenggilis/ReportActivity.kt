@@ -7,19 +7,19 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.fragment.app.Fragment
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.studentubaya.sppg_tenggilis.databinding.FragmentReportBinding
+import com.studentubaya.sppg_tenggilis.databinding.ActivityReportBinding
 import com.studentubaya.sppg_tenggilis.databinding.RowReportBinding
 import com.studentubaya.sppg_tenggilis.databinding.RowReportDetailBinding
 import org.json.JSONObject
@@ -28,11 +28,11 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
-class ReportFragment : Fragment() {
-    private lateinit var  binding: FragmentReportBinding
-    private var userId=0
-    private var bulanTahun=""
-    private var shareText=""
+class ReportActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityReportBinding
+    private var userId = 0
+    private var bulanTahun = ""
+    private var shareText = ""
 
     private val warna = intArrayOf(
         Color.parseColor("#F59E0B"),
@@ -42,24 +42,26 @@ class ReportFragment : Fragment() {
         Color.parseColor("#D8C4B0")
     )
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        binding = ActivityReportBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        val shared: SharedPreferences = requireActivity().getSharedPreferences(
-            requireActivity().packageName,Context.MODE_PRIVATE)
-        userId = shared.getInt(LoginActivity.USER_ID,0)
+        val shared: SharedPreferences = getSharedPreferences(packageName, Context.MODE_PRIVATE)
+        userId = shared.getInt(LoginActivity.USER_ID, 0)
+
         bulanTahun = SimpleDateFormat("MMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
         binding.txtMonth.text = bulanTahun
 
-        binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.btnBack.setOnClickListener { finish() }
 
         binding.txtSemuaTransaksi.setOnClickListener {
-            (requireActivity() as MainActivity).goToTab(1)
+            MainActivity.targetTab = 1
+            finish()
         }
+
+        binding.btnShare.setOnClickListener { shareReport() }
     }
 
     override fun onResume() {
@@ -67,34 +69,36 @@ class ReportFragment : Fragment() {
         if (userId != 0) loadReport()
     }
 
-    private fun loadReport(){
-        val q = Volley.newRequestQueue(activity)
+    private fun loadReport() {
+        val q = Volley.newRequestQueue(this)
         val url = "http://10.0.2.2/backend/get_transaction.php?id=$userId"
 
-
-        val stringRequest = StringRequest(Request.Method.GET, url,
+        val stringRequest = StringRequest(
+            Request.Method.GET, url,
             Response.Listener<String> { response ->
-                if (activity != null) {
+                try {
                     val obj = JSONObject(response)
                     if (obj.getString("result") == "SUCCESS") {
-                        val sType = object : TypeToken<List<Transaction>>() { }.type
+                        val sType = object : TypeToken<List<Transaction>>() {}.type
                         val data: List<Transaction> =
                             Gson().fromJson(obj.getJSONArray("data").toString(), sType)
                         buildReport(data)
                     } else {
-                        Toast.makeText(activity, obj.getString("message"), Toast.LENGTH_SHORT).show()
+                        showReport(emptyList(), 0.0)
                     }
+                } catch (e: Exception) {
+                    Log.e("report_api", "JSON Error: ${e.message}")
+                    showReport(emptyList(), 0.0)
                 }
             },
             Response.ErrorListener {
-                if (activity != null) {
-                    Toast.makeText(activity, "Gagal memuat laporan", Toast.LENGTH_SHORT).show()
-                }
-            })
+                Toast.makeText(this, "Gagal memuat laporan", Toast.LENGTH_SHORT).show()
+            }
+        )
         q.add(stringRequest)
     }
 
-    private fun buildReport(data: List<Transaction>){
+    private fun buildReport(data: List<Transaction>) {
         val prefix = LocalDate.now().toString().substring(0, 7)
         val pengeluaran = data.filter {
             it.type == "Expense" && it.transaction_date.startsWith(prefix)
@@ -114,7 +118,7 @@ class ReportFragment : Fragment() {
         showReport(items, total)
     }
 
-    private fun showReport(items: List<CategoryTotal>, total: Double){
+    private fun showReport(items: List<CategoryTotal>, total: Double) {
         binding.txtTotal.text = rupiah(total)
         binding.layoutBar.removeAllViews()
         binding.layoutLegend.removeAllViews()
@@ -135,10 +139,11 @@ class ReportFragment : Fragment() {
             val color = warna[i % warna.size]
             val persen = item.amount / total * 100
 
-            val segmen = View(requireContext())
+            val segmen = View(this)
             segmen.setBackgroundColor(color)
             segmen.layoutParams = LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.MATCH_PARENT, persen.toFloat())
+                0, ViewGroup.LayoutParams.MATCH_PARENT, persen.toFloat()
+            )
             binding.layoutBar.addView(segmen)
 
             val report = RowReportBinding.inflate(layoutInflater, binding.layoutLegend, false)
@@ -163,7 +168,7 @@ class ReportFragment : Fragment() {
 
     private fun shareReport() {
         if (shareText.isEmpty()) {
-            Toast.makeText(activity, "Belum ada data untuk dibagikan", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Belum ada data untuk dibagikan", Toast.LENGTH_SHORT).show()
             return
         }
         val intent = Intent(Intent.ACTION_SEND)

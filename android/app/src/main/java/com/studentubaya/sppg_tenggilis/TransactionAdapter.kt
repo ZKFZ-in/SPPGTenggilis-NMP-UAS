@@ -54,6 +54,10 @@ class TransactionAdapter(
 
                 row.divider.visibility = if (index == group.items.size - 1) View.GONE else View.VISIBLE
                 row.root.setOnClickListener { onItemClick(t) }
+                row.root.setOnLongClickListener {
+                    onItemLongClick(t)
+                    true
+                }
                 layoutRows.addView(row.root)
             }
         }

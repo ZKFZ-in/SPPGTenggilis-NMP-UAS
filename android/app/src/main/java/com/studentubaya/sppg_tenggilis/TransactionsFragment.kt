@@ -120,8 +120,8 @@ class  TransactionsFragment: Fragment(){
         with(binding.rvTransactions) {
             layoutManager = LinearLayoutManager(activity)
             setHasFixedSize(true)
-            adapter = TransactionAdapter(groups, onItemClick = {
-                t-> val intent = Intent(requireContext(), EditTransactionActivity::class.java)
+            adapter = TransactionAdapter(groups, onItemClick = { t->
+                val intent = Intent(requireContext(), TransactionDetailActivity::class.java)
                 intent.putExtra("transaction",t)
                 startActivity(intent)
             }, onItemLongClick={t->confirmDelete(t)})

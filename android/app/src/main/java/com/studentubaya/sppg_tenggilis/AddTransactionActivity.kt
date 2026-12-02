@@ -35,7 +35,7 @@ import java.util.Date
 class AddTransactionActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAddTransactionBinding
     private val judulPengeluaran = listOf("Makanan", "parkir", "Jajan", "kwi", "belanja shopee", "belanja")
-    private val kategoriPengeluaran = listOf("Makan dan Minum", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
+    private val kategoriPengeluaran = listOf("Makan dan Minum", "Transportasi", "Belanja", "Hiburan", "Tagihan & TopUp", "Investasi", "Lainnya")
     private val judulPemasukan=listOf("Gaji", "Kiriman Ortu", "Beasiswa", "Freelance", "Jual Barang", "Hadiah / Bonus")
     private val kategoriPemasukan = listOf("Uang Saku", "Gaji / Upah", "Beasiswa", "Penjualan", "Cashback", "Lainnya")
     private var kategoriTerpilih = kategoriPengeluaran
@@ -59,10 +59,6 @@ class AddTransactionActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener{finish()}
 
-        val methods = arrayOf("Uang Tunai", "Transfer Bank", "E-Wallet")
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, methods)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
         val storageFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         binding.etDate.setText(storageFormat.format(Calendar.getInstance().time))
 
@@ -80,6 +76,12 @@ class AddTransactionActivity : AppCompatActivity() {
             binding.layoutSplitDetail.visibility =
                 if (binding.cbSplit.isChecked) View.VISIBLE else View.GONE
         }
+
+        if (intent.getBooleanExtra("AUTO_SPLIT", false)) {
+            binding.cbSplit.isChecked = true
+            binding.layoutSplitDetail.visibility = View.VISIBLE
+        }
+
         binding.btnPickContact.setOnClickListener { pickContant() }
         binding.btnRemoveContact.setOnClickListener { clearContact() }
 
