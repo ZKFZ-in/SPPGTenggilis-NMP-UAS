@@ -1,6 +1,7 @@
 <?php
 header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
+date_default_timezone_set('Asia/Jakarta');
 try {
     $c = new mysqli('localhost', 'root', '', 'uas_nmp');
 } catch (Exception $e) {

@@ -65,7 +65,7 @@ class BudgetAdapter(
             holder.binding.txtBudgetStatus.setBackgroundColor(Color.parseColor("#FEE2E2"))
             holder.binding.progressBudgetItem.progressTintList =
                 ColorStateList.valueOf(Color.parseColor("#DC2626"))
-        } else if (percent >= 25) {
+        } else if (percent >= 75) {
             holder.binding.txtBudgetStatus.text = "Hampir Habis"
             holder.binding.txtBudgetStatus.setTextColor(Color.parseColor("#D97706"))
             holder.binding.txtBudgetStatus.setBackgroundColor(Color.parseColor("#FEF3C7"))

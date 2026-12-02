@@ -17,6 +17,11 @@ if (isset($_POST['user_id']) && isset($_POST['full_name'])) {
     $user_id = (int) $_POST['user_id'];
     $full_name = $_POST['full_name'];
 
+    if ($full_name == '') {
+        echo json_encode(array('result' => 'ERROR', 'message' => 'Nama lengkap ga boleh kosong'));
+        die();
+    }
+
     $sql = 'UPDATE users SET full_name = ? WHERE id = ?';
     $stmt = $c->prepare($sql);
     $stmt->bind_param('si', $full_name, $user_id);

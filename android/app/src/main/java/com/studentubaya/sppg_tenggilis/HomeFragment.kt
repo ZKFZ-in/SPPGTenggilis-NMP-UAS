@@ -1,6 +1,5 @@
 package com.studentubaya.sppg_tenggilis
 
-import android.R
 import android.app.DatePickerDialog
 import android.content.Context
 import android.content.SharedPreferences
@@ -22,24 +21,10 @@ import java.util.Calendar
 import java.util.Locale
 import android.app.AlertDialog
 import android.content.Intent
-import android.text.InputType
-import android.widget.EditText
-import android.widget.LinearLayout
 import com.studentubaya.sppg_tenggilis.databinding.DialogUpdateSaldoBinding
-import kotlinx.coroutines.selects.select
 import android.content.res.ColorStateList
 import android.graphics.Color
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [HomeFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class HomeFragment : Fragment() {
     private lateinit var binding: FragmentHomeBinding
     private var userId: Int = 0
@@ -80,7 +65,9 @@ class HomeFragment : Fragment() {
         }
 
         binding.btnToolSplitBill.setOnClickListener {
-            Toast.makeText(activity, "Sabar bro, belum dicoding ini hehe", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), AddTransactionActivity::class.java)
+            intent.putExtra("AUTO_SPLIT", true)
+            startActivity(intent)
         }
 
         binding.btnToolKiriman.setOnClickListener {
@@ -202,6 +189,7 @@ class HomeFragment : Fragment() {
 
         builder.setPositiveButton("Simpan") { _, _ ->
             val inputText = dialogBinding.edtSaldo.text.toString().trim()
+            val newBalance = inputText.toDoubleOrNull()
             if(inputText.isEmpty()) {
                 Toast.makeText(activity, "Saldo ga boleh kosong yaa...", Toast.LENGTH_SHORT).show()
             } else {
@@ -222,35 +210,23 @@ class HomeFragment : Fragment() {
     }
 
     private fun showDatePicker(balanceToSave: Double) {
-        val today = Calendar.getInstance()
-        val year = today.get(Calendar.YEAR)
-        val month = today.get(Calendar.MONTH)
-        val day = today.get(Calendar.DAY_OF_MONTH)
+        val tomorrow = Calendar.getInstance()
+        tomorrow.add(Calendar.DAY_OF_MONTH, 1)
 
         val dpd =
             DatePickerDialog(requireContext(), { _, selectedYear, selectedMonth, selectedDay ->
-                val selected = Calendar.getInstance()
-                selected.set(selectedYear, selectedMonth, selectedDay)
+                val realMonth = selectedMonth + 1
+                val monthStr = if (realMonth < 10) "0$realMonth" else "$realMonth"
+                val dayStr = if (selectedDay < 10) "0$selectedDay" else "$selectedDay"
 
-                // Pastikan tanggal yang dipilih minim besok
-                if(selected.after(today)) {
-                    val realMonth = selectedMonth + 1
-                    var monthStr = realMonth.toString()
-                    if (realMonth < 10) {
-                        monthStr = "0$monthStr"
-                    }
-
-                    var dayStr = selectedDay.toString()
-                    if (selectedDay < 10) {
-                        dayStr = "0$dayStr"
-                    }
-
-                    val formattedDate = "$selectedYear-$monthStr-$dayStr"
-                    updateSurvivalData(balanceToSave, formattedDate)
-                } else {
-                    Toast.makeText(activity, "Pilih tanggal minimal besok...", Toast.LENGTH_SHORT).show()
-                }
-            }, year, month, day)
+                val formattedDate = "$selectedYear-$monthStr-$dayStr"
+                updateSurvivalData(balanceToSave, formattedDate)
+            },
+                tomorrow.get(Calendar.YEAR),
+                tomorrow.get(Calendar.MONTH),
+                tomorrow.get(Calendar.DAY_OF_MONTH)
+            )
+        dpd.datePicker.minDate = tomorrow.timeInMillis
         dpd.show()
     }
 

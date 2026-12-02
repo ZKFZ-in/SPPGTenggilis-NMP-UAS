@@ -57,17 +57,22 @@ class EditProfileActivity : AppCompatActivity() {
                     Request.Method.POST, url,
                     Response.Listener { response ->
                         Log.d("edit_profile_api", response)
-                        val obj = JSONObject(response)
-                        if (obj.getString("result") == "SUCCESS") {
-                            val editor: SharedPreferences.Editor = shared.edit()
-                            editor.putString(LoginActivity.FULL_NAME, newFullName)
-                            editor.apply()
+                        try {
+                            val obj = JSONObject(response)
+                            if (obj.getString("result") == "SUCCESS") {
+                                val editor: SharedPreferences.Editor = shared.edit()
+                                editor.putString(LoginActivity.FULL_NAME, newFullName)
+                                editor.apply()
 
-                            Toast.makeText(this, "Profil berhasil diperbarui!", Toast.LENGTH_SHORT).show()
-                            finish()
-                        } else {
-                            val msg = obj.getString("message")
-                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, "Profil berhasil diperbarui!", Toast.LENGTH_SHORT).show()
+                                finish()
+                            } else {
+                                val msg = obj.getString("message")
+                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            Log.e("edit_profile_api", "JSON Error: ${e.message}")
+                            Toast.makeText(this, "Format respon server ga valid", Toast.LENGTH_SHORT).show()
                         }
                     },
                     Response.ErrorListener { error ->
