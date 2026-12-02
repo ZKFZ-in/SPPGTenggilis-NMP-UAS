@@ -15,7 +15,7 @@ try {
 
 if (isset($_POST['user_id']) && isset($_POST['full_name'])) {
     $user_id = (int) $_POST['user_id'];
-    $full_name = $_POST['full_name'];
+    $full_name = trim($_POST['full_name']);
 
     if ($full_name == '') {
         echo json_encode(array('result' => 'ERROR', 'message' => 'Nama lengkap ga boleh kosong'));

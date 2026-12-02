@@ -107,7 +107,7 @@ CREATE TABLE `transactions` (
 
 LOCK TABLES `transactions` WRITE;
 /*!40000 ALTER TABLE `transactions` DISABLE KEYS */;
-INSERT INTO `transactions` VALUES (1,1,'Uang Kiriman Bulanan','Salary','Income',2000000,'2026-11-01',1,0,'',0,NULL),(2,1,'Makan Bareng Kelompok','Food & Dining','Expense',120000,'2026-11-18',0,1,'6281234567890',60000,NULL),(3,1,'Bensin Motor','Transport','Expense',35000,'2026-11-19',0,0,'',0,NULL),(4,1,'Langganan Spotify Student','Entertainment','Expense',27500,'2026-11-15',1,0,'',0,NULL);
+INSERT INTO `transactions` VALUES (1,1,'Uang Kiriman Bulanan','Uang Saku','Income',2000000,'2026-11-01',1,0,'',0,NULL),(2,1,'Makan Bareng Kelompok','Makan dan Minum','Expense',120000,'2026-11-18',0,1,'6281234567890',60000,NULL),(3,1,'Bensin Motor','Transportasi','Expense',35000,'2026-11-19',0,0,'',0,NULL),(4,1,'Langganan Spotify Student','Hiburan','Expense',27500,'2026-11-15',1,0,'',0,NULL);
 /*!40000 ALTER TABLE `transactions` ENABLE KEYS */;
 UNLOCK TABLES;
 

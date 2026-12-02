@@ -190,11 +190,9 @@ class HomeFragment : Fragment() {
         builder.setPositiveButton("Simpan") { _, _ ->
             val inputText = dialogBinding.edtSaldo.text.toString().trim()
             val newBalance = inputText.toDoubleOrNull()
-            if(inputText.isEmpty()) {
+            if(newBalance == null || newBalance < 0) {
                 Toast.makeText(activity, "Saldo ga boleh kosong yaa...", Toast.LENGTH_SHORT).show()
             } else {
-                val newBalance = inputText.toDouble()
-
                 if (currentPaydayDate.isEmpty()) {
                     Toast.makeText(activity, "Pilih tanggal kiriman berikutnya dulu", Toast.LENGTH_SHORT).show()
                     showDatePicker(newBalance)
