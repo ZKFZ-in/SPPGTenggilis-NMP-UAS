@@ -76,12 +76,13 @@ class  TransactionsFragment: Fragment(){
                         updateSummary()
                         applyFilter()
                     } else {
-                        Toast.makeText(activity, obj.getString("message"), Toast.LENGTH_SHORT).show()
+                        transactions.clear()
+                        updateSummary()
+                        applyFilter()
                     }
                 }
             },
             Response.ErrorListener {
-                Log.e("trx_api", it.message.toString())
                 if (activity != null) {
                     Toast.makeText(activity, "Gagal memuat transaksi", Toast.LENGTH_SHORT).show()
                 }
@@ -135,7 +136,6 @@ class  TransactionsFragment: Fragment(){
                 if (which == 2) {
                     confirmDelete(t)
                 } else {
-                    // nanti: buka Detail / EditTransactionActivity
                     Toast.makeText(activity, "Belum dibuat", Toast.LENGTH_SHORT).show()
                 }
             }

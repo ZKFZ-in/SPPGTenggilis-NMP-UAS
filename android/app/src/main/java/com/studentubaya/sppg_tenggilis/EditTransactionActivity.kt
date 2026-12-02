@@ -74,7 +74,6 @@ class EditTransactionActivity : AppCompatActivity() {
         val metode = arrayOf("Uang Tunai", "Transfer Bank", "E-Wallet")
         val payAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, metode)
         payAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        binding.spPayment.adapter = payAdapter
 
         binding.etTitle.setText(transaksi.title)
         binding.etAmount.setText(transaksi.amount.toLong().toString())

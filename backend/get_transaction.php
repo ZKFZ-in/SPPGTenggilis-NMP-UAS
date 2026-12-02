@@ -14,7 +14,7 @@ try {
 
 if (isset($_GET['id'])) {
     $id = (int) $_GET['id'];
-    $sql = "SELECT * FROM transactions WHERE user_id = ? ORDER BY transaction_date DESC";
+    $sql = "SELECT * FROM transactions WHERE user_id = ? ORDER BY transaction_date DESC, id DESC";
     $stmt = $c->prepare($sql);
     $stmt->bind_param("i", $id);
     $stmt->execute();

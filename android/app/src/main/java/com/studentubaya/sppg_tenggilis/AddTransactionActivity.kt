@@ -62,7 +62,6 @@ class AddTransactionActivity : AppCompatActivity() {
         val methods = arrayOf("Uang Tunai", "Transfer Bank", "E-Wallet")
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, methods)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        binding.spPayment.adapter = adapter
 
         val storageFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         binding.etDate.setText(storageFormat.format(Calendar.getInstance().time))

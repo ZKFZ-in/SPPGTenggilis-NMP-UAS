@@ -116,10 +116,6 @@
                 app:strokeColor="#94A3B8"
                 app:strokeWidth="1dp">
 
-                <Spinner
-                    android:id="@+id/spPayment"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp" />
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -173,11 +169,6 @@
                 android:layout_marginTop="14dp"
                 android:hint="Deskripsi (opsional)">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etDescription"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textMultiLine|textCapSentences" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
