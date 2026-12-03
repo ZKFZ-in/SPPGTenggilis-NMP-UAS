@@ -223,7 +223,7 @@
                     android:max="100"
                     android:progress="60"
                     android:progressBackgroundTint="#E2E8F0"
-                    android:progressTint="#FFA500" />
+                    android:progressTint="#2E628C" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -585,7 +585,7 @@
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="36dp"
                         android:layout_height="36dp"
-                        app:cardBackgroundColor="#BEDEFF"
+                        app:cardBackgroundColor="@color/md_theme_onBackground_highContrast"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -595,7 +595,7 @@
                             android:layout_height="18dp"
                             android:layout_gravity="center"
                             android:src="@drawable/baseline_savings_24"
-                            app:tint="#1D4ED8" />
+                            app:tint="#FFFFFF" />
                     </com.google.android.material.card.MaterialCardView>
 
                     <TextView

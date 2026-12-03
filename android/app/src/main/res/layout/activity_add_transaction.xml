@@ -23,7 +23,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
             android:text="←"
-            android:textColor="@color/md_theme_onPrimary"
+            android:textColor="@color/md_theme_background"
             android:textSize="22sp" />
 
         <TextView
@@ -57,7 +57,7 @@
                 android:id="@+id/rgTipe"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:background="@drawable/baseline_background_radio_button_24"
+                android:background="@drawable/baseline_background_radio_button_terpilih_24"
                 android:orientation="horizontal"
                 android:padding="4dp">
 
@@ -66,7 +66,7 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="@color/md_theme_inversePrimary"
+                    android:background="@drawable/baseline_background_radio_button_terpilih_24"
                     android:button="@null"
                     android:checked="true"
                     android:fontFamily="@font/inter_semibold"
@@ -196,7 +196,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@color/md_theme_onPrimaryContainer"
+                        android:background="@color/md_theme_primaryFixedDim_highContrast"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="Fitur Tambahan"

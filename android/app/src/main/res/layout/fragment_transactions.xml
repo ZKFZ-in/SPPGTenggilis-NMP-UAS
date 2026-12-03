@@ -20,40 +20,90 @@
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:layout_marginEnd="6dp"
-            app:cardBackgroundColor="@color/income_card_bg" app:cardCornerRadius="16dp"
-            app:cardElevation="0dp" app:strokeColor="#FDE68A" app:strokeWidth="1dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="14dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Pemasukan" android:textColor="#475569" android:textSize="12sp" />
-                <TextView android:id="@+id/txtIncomeShort"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" android:text="+ Rp 0"
-                    android:fontFamily="@font/inter_bold" android:textColor="@color/income_green" android:textSize="18sp" />
-                <TextView android:id="@+id/txtIncomeFull"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="+Rp 0" android:textColor="@color/income_green" android:textSize="10sp" />
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            app:cardBackgroundColor="#BEDEFF"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/md_theme_onErrorContainer_highContrast"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pemasukan"
+                    android:textColor="#475569"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/txtIncomeShort"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter_bold"
+                    android:text="+ Rp 0"
+                    android:textColor="#3F7550"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/txtIncomeFull"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+Rp 0"
+                    android:textColor="#3F7550"
+                    android:textSize="10sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:layout_marginStart="6dp"
-            app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="16dp"
-            app:cardElevation="0dp" app:strokeColor="#FECACA" app:strokeWidth="1dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="14dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Pengeluaran" android:textColor="#475569" android:textSize="12sp" />
-                <TextView android:id="@+id/txtExpenseShort"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" android:text="- Rp 0"
-                    android:fontFamily="@font/inter_bold" android:textColor="@color/expense_red" android:textSize="18sp" />
-                <TextView android:id="@+id/txtExpenseFull"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="-Rp 0" android:textColor="@color/expense_red" android:textSize="10sp" />
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#BEDEFF"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pengeluaran"
+                    android:textColor="#475569"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/txtExpenseShort"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter_bold"
+                    android:text="- Rp 0"
+                    android:textColor="@color/expense_red"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/txtExpenseFull"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-Rp 0"
+                    android:textColor="@color/expense_red"
+                    android:textSize="10sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
@@ -65,11 +115,20 @@
         android:orientation="horizontal"
         app:layout_constraintTop_toBottomOf="@id/layoutSummary"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <RadioButton android:id="@+id/rbAll"
-            android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1"
-            android:layout_marginEnd="6dp" android:background="@drawable/baseline_background_filter_24" android:button="@null"
-            android:checked="true" android:gravity="center" android:text="Semua"
-            android:textColor="#1E293B" android:textSize="12sp" />
+
+        <RadioButton
+            android:id="@+id/rbAll"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/baseline_background_radio_button_terpilih_24"
+            android:button="@null"
+            android:checked="true"
+            android:gravity="center"
+            android:text="Semua"
+            android:textColor="#1E293B"
+            android:textSize="12sp" />
         <RadioButton android:id="@+id/rbIncome"
             android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1"
             android:layout_marginEnd="6dp" android:background="@drawable/baseline_background_filter_24" android:button="@null"
