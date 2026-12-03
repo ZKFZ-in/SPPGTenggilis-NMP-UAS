@@ -1,7 +1,6 @@
 <?php
 header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
-date_default_timezone_set('Asia/Jakarta');
 try {
     $c = new mysqli('localhost', 'root', '', 'uas_nmp');
 } catch (Exception $e) {
@@ -16,7 +15,7 @@ try {
 if (isset($_POST['user_id'])) {
     $user_id = (int) $_POST['user_id'];
 
-    $sql = 'SELECT id, full_name, current_balance, next_payday_date FROM users WHERE id = ?';
+    $sql = 'SELECT id, username, full_name, current_balance, next_payday_date FROM users WHERE id = ?';
     $stmt = $c->prepare($sql);
     $stmt->bind_param('i', $user_id);
     $stmt->execute();

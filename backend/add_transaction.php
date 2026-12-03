@@ -26,10 +26,10 @@ if (
     $type = $_POST['type'];
     $amount = (float) $_POST['amount'];
     $transaction_date = $_POST['transaction_date'];
-    $is_recurring = isset($_POST['is_recurring']) ? (int) $_POST['is_recurring'] : 0;
-    $is_split_bill = isset($_POST['is_split_bill']) ? (int) $_POST['is_split_bill'] : 0;
-    $friend_phone = isset($_POST['friend_phone']) ? $_POST['friend_phone'] : '';
-    $split_amount = isset($_POST['split_amount']) ? (float) $_POST['split_amount'] : 0;
+    $is_recurring = (int) ($_POST['is_recurring'] ?? 0);
+    $is_split_bill = (int) ($_POST['is_split_bill'] ?? 0);
+    $friend_phone = $_POST['friend_phone'] ?? '';
+    $split_amount = (float) ($_POST['split_amount'] ?? 0);
     $receipt_photo = (!empty($_POST['receipt_photo'])) ? $_POST['receipt_photo'] : null;
 
     $sql = 'INSERT INTO transactions 

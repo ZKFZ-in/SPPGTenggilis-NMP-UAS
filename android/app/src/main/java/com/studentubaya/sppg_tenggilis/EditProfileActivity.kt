@@ -1,6 +1,7 @@
 package com.studentubaya.sppg_tenggilis
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
@@ -32,22 +33,27 @@ class EditProfileActivity : AppCompatActivity() {
             insets
         }
 
+
         val shared: SharedPreferences = getSharedPreferences(packageName, Context.MODE_PRIVATE)
         userId = shared.getInt(LoginActivity.USER_ID, 0)
-        val currentName = shared.getString(LoginActivity.FULL_NAME, "") ?: ""
+        var currentName = shared.getString(LoginActivity.FULL_NAME, "") ?: ""
+        var currentUsername = shared.getString(LoginActivity.USERNAME, "") ?: ""
 
         binding.txtEditUserId.text = "ID Akun: #$userId • SPPG Tenggilis"
         binding.txtEditFullName.setText(currentName)
+        binding.txtEditUsername.setText(currentUsername)
         binding.txtPreviewName.text = currentName
+
         if (currentName.isNotEmpty()) {
             binding.txtEditAvatarInitial.text = currentName.substring(0, 1).uppercase()
         }
 
         binding.btnSaveProfile.setOnClickListener {
             val newFullName = binding.txtEditFullName.text.toString().trim()
+            val newUsername = binding.txtEditUsername.text.toString().trim()
 
             if (newFullName == "") {
-                Toast.makeText(this, "Nama lengkapnya diisi dulu ya bro...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Nama lengkap tidak boleh kosong.", Toast.LENGTH_SHORT).show()
             } else {
                 val q = Volley.newRequestQueue(this)
                 val url = "http://10.0.2.2/backend/update_profile.php"
@@ -61,6 +67,7 @@ class EditProfileActivity : AppCompatActivity() {
                             if (obj.getString("result") == "SUCCESS") {
                                 val editor: SharedPreferences.Editor = shared.edit()
                                 editor.putString(LoginActivity.FULL_NAME, newFullName)
+                                editor.putString(LoginActivity.USERNAME, newUsername)
                                 editor.apply()
 
                                 Toast.makeText(this, "Profil berhasil diperbarui!", Toast.LENGTH_SHORT).show()
@@ -82,7 +89,8 @@ class EditProfileActivity : AppCompatActivity() {
                 ) {
                     override fun getParams() = hashMapOf(
                         "user_id" to userId.toString(),
-                        "full_name" to newFullName
+                        "full_name" to newFullName,
+                        "username" to newUsername
                     )
                 }
                 q.add(stringRequest)
@@ -95,6 +103,11 @@ class EditProfileActivity : AppCompatActivity() {
 
         binding.btnCancelEdit.setOnClickListener {
             finish()
+        }
+
+        binding.btnEditPassword.setOnClickListener {
+            val intent = Intent(this, EditPasswordActivity::class.java)
+            startActivity(intent)
         }
     }
 }

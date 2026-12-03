@@ -24,6 +24,7 @@ class LoginActivity : AppCompatActivity() {
     companion object {
         const val USER_ID = "USER_ID"
         const val FULL_NAME = "FULL_NAME"
+        const val USERNAME = "USERNAME"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,11 +75,13 @@ class LoginActivity : AppCompatActivity() {
 
                             val userId = userObj.getInt("id")
                             val fullName = userObj.getString("full_name")
+                            val username = userObj.getString("username")
 
                             // Simpen session ke shared preference
                             val editor: SharedPreferences.Editor = shared.edit()
                             editor.putInt(USER_ID, userId)
                             editor.putString(FULL_NAME, fullName)
+                            editor.putString(USERNAME, username)
                             editor.apply()
 
                             Toast.makeText(this, "Halo, $fullName!", Toast.LENGTH_SHORT).show()

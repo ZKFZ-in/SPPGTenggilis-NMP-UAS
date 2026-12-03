@@ -22,6 +22,7 @@ class ProfileFragment : Fragment() {
     private lateinit var binding: FragmentProfileBinding
     private var userId: Int = 0
     private var fullName: String = "User"
+    private var username: String = ""
     private var currentBalance: Double = 0.0
     private var survivalStatus: String = "Belum diset"
 
@@ -40,17 +41,24 @@ class ProfileFragment : Fragment() {
             .getSharedPreferences(requireActivity().packageName, Context.MODE_PRIVATE)
         userId = shared.getInt(LoginActivity.USER_ID, 0)
         fullName = shared.getString(LoginActivity.FULL_NAME, "User") ?: "User"
+        username = shared.getString(LoginActivity.USERNAME, "") ?: ""
 
         binding.txtProfileName.text = fullName
         binding.txtProfileUserId.text = "ID Akun: #$userId • SPPG Tenggilis"
-        if (fullName.isNotEmpty()) {
+        if (username != "") {
+            binding.txtProfileUserId.text = "@$username • ID Akun: #$userId"
+        } else {
+            binding.txtProfileUserId.text = "ID Akun: #$userId • SPPG Tenggilis"
+        }
+        if (fullName != "") {
             binding.txtAvatarInitial.text = fullName.substring(0, 1).uppercase()
         }
-
 
         binding.cardProfile.setOnClickListener {
             // Sesuaikan nama EditProfileActivity jika nama class di projectmu berbeda
             val intent = Intent(requireContext(), EditProfileActivity::class.java)
+            intent.putExtra(LoginActivity.FULL_NAME, fullName)
+            intent.putExtra(LoginActivity.USERNAME, username)
             startActivity(intent)
         }
 
@@ -121,6 +129,18 @@ class ProfileFragment : Fragment() {
 
                             currentBalance = data.getDouble("current_balance")
                             survivalStatus = data.getString("survival_status")
+
+                            if (!data.isNull("username")) {
+                                username = data.getString("username")
+                                val sharedFile = requireActivity().packageName
+                                val shared: SharedPreferences =
+                                    requireActivity().getSharedPreferences(sharedFile, Context.MODE_PRIVATE)
+                                val editor: SharedPreferences.Editor = shared.edit()
+                                editor.putString(LoginActivity.USERNAME, username)
+                                editor.apply()
+
+                                binding.txtProfileUserId.text = "@$username • ID Akun: #$userId"
+                            }
 
                             var paydayDate = "-"
                             if (!data.isNull("next_payday_date")) {
