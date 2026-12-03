@@ -149,9 +149,9 @@
         android:layout_margin="16dp"
         android:contentDescription="Atur Anggaran"
         android:src="@drawable/baseline_add_circle_24"
-        app:backgroundTint="#FFD54F"
-        app:tint="#1E293B"
+        app:backgroundTint="@color/md_theme_inversePrimary"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="@color/md_theme_onPrimaryContainer" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

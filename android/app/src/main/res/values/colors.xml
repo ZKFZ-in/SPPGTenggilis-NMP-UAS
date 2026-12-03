@@ -3,9 +3,9 @@
     <color name="md_theme_onPrimary">#FFFFFF</color>
     <color name="md_theme_primaryContainer">#CDE5FF</color>
     <color name="md_theme_onPrimaryContainer">#0B4A72</color>
-    <color name="md_theme_secondary">#695F11</color>
+    <color name="md_theme_secondary">#2E628C</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#F3E48A</color>
+    <color name="md_theme_secondaryContainer">#CDE5FF</color>
     <color name="md_theme_onSecondaryContainer">#504700</color>
     <color name="md_theme_tertiary">#815512</color>
     <color name="md_theme_onTertiary">#FFFFFF</color>
